@@ -1,6 +1,7 @@
 package de.lmu.bio.ifi;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.stream.Collectors;
 
 public class playing_with_longs {
@@ -49,13 +50,29 @@ public class playing_with_longs {
 
     public static void main(String[] args){
 
-        playing_with_longs hi = new playing_with_longs();
-        System.out.println(playing_with_longs.getBinary(hi.isSet));
-        hi.addAPoint(false,0,0);
-        hi.addAPoint(false,0,1);
-        hi.addAPoint(false,1,1);
-        System.out.println(playing_with_longs.getBinary(hi.players));
-        printBool(toBooleanArray(hi.players));
+//        playing_with_longs hi = new playing_with_longs();
+//        System.out.println(playing_with_longs.getBinary(hi.isSet));
+//        hi.addAPoint(false,0,0);
+//        hi.addAPoint(false,0,1);
+//        hi.addAPoint(false,1,1);
+//        System.out.println(playing_with_longs.getBinary(hi.players));
+//        printBool(toBooleanArray(hi.players));
+//        long moin = 1L << 42;
+//        System.out.println(moin);
 
+        HashMap<Integer,Long> col = new HashMap<>();
+        col.put(0,1L);
+        for(int i = 1;i < 8;i++){
+            long j = col.get(i-1);
+            col.put(i,(1L<<i*8) + j);
+        }
+        System.out.println(col);
     }
+
+    /* might be usefull:
+    	highestOneBit(long i)
+    	reverse(long i)
+    	rotateLeft(long i, int distance)
+
+     */
 }

@@ -61,10 +61,10 @@ public class playing_with_longs {
 //        System.out.println(moin);
 
         HashMap<Integer,Long> col = new HashMap<>();
-        col.put(0,1L);
+        col.put(0,128L);
         for(int i = 1;i < 8;i++){
             long j = col.get(i-1);
-            col.put(i,(1L<<i*8) + j);
+            col.put(i,(1L<<i*7 + 7) + j);
         }
         System.out.println(col);
     }

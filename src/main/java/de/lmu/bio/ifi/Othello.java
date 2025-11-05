@@ -10,8 +10,8 @@ public class Othello implements Game {
     long board = 0L;
     //tells if its white (0) or black (1), start with all white
     long color = 0L;
-    final static boolean WHITE = false; //Player 2
-    final static boolean BLACK = true; //Player 1
+    final static boolean WHITE = false; //Player 2 (O)
+    final static boolean BLACK = true; //Player 1 (X)
     boolean current = BLACK;
     //map of columns can be transformed to any column or row
     Map<Integer, Long> col = Map.ofEntries(
@@ -24,7 +24,26 @@ public class Othello implements Game {
             Map.entry(7, 282578800148737L),
             Map.entry(8, 72340172838076673L)
     );
-    private long k1;
+    Map<Integer, Long> digUL = Map.ofEntries(
+            Map.entry(1, 1L),
+            Map.entry(2, 513L),
+            Map.entry(3, 262657L),
+            Map.entry(4, 262657L),
+            Map.entry(5, 68853957121L),
+            Map.entry(6, 35253226045953L),
+            Map.entry(7, 18049651735527937L),
+            Map.entry(8, 9205322385119247871L)
+    );
+    Map<Integer, Long> digUR = Map.ofEntries(
+            Map.entry(1, 128L),
+            Map.entry(2, 16512L),
+            Map.entry(3, 2113664L),
+            Map.entry(4, 270549120L),
+            Map.entry(5, 34630287488L),
+            Map.entry(6, 4432676798592L),
+            Map.entry(7, 567382630219904L),
+            Map.entry(8, 72624976668147840L)
+    );
 
     public Othello() {
         addAPoint(WHITE,3,3);
@@ -64,25 +83,35 @@ public class Othello implements Game {
     //changing stuff methods:
     //adding a point to the Array. x, y < 8
     public void addAPoint(boolean player, int x, int y) {
-        board = conditionalAnd(true, board, x, y);
-        color = conditionalAnd(player, color, x, y);
+        board = conditionalOr(true, board, x, y);
+        color = conditionalOr(player, color, x, y);
 
     }
 
-    public long whiteBoard(){
+    public long getWhite(){
         return board & ~color;
     }
 
     //set a columns and rows
-    public long setCol(long vector, int xStart, int xFinish, int y) {
-        long l = col.get(Math.abs(xStart-xFinish)+1) << xStart*8 + y;
+    public long setCol(long vector, int x, int yStart, int yFinish) {
+        long l = col.get(Math.abs(yStart-yFinish)+1) << yStart*8 + x;
         return vector | l;
     }
 
-    public long setRow(long vector, int yStart,int  yFinish, int x) {
-        long l = col.get(Math.abs(yStart-yFinish)+1);
+    public long setRow(long vector, int xStart, int  xFinish, int y) {
+        long l = col.get(Math.abs(xStart-xFinish)+1);
         l = flipDiag(l);
-        l <<= x*8 + yStart;
+        l <<= y*8 + xStart;
+        return vector | l;
+    }
+
+    public long setDiagUL(long vector, int xStart, int yStart, int length){
+        long l = digUL.get(length) << xStart + yStart*8;
+        return vector | l;
+    }
+
+    public long setDiagUR(long vector, int xStart, int yStart, int length){
+        long l = Long.rotateLeft(digUR.get(length),xStart + yStart*8 - 7);
         return vector | l;
     }
 
@@ -109,7 +138,7 @@ public class Othello implements Game {
     }
 
     //bitvector ideas from https://www.baeldung.com/java-bitwise-operators
-    private long conditionalAnd(boolean cond, long vector, int x, int y) {
+    private long conditionalOr(boolean cond, long vector, int x, int y) {
         return vector | ((cond ? 1L : 0L) << y * 8 + x);
     }
 
@@ -125,12 +154,49 @@ public class Othello implements Game {
         return !(n == 0);
     }
 
-    public long rightMovesBlack(long board) {
+
+    public long rightMovesBlack(long board, long color) {
         board <<= 1L;
         board &= ~col.get(8);
         return board;
     }
 
+    public long searchLeft(long possible, long enemy,long player){
+        long result = 0;
+        enemy &= ~setCol(0,7,0,7);
+        for (int i = 0; i < 8; i++){
+            enemy <<= 1;
+            possible &= enemy;
+            player <<= 1;
+            result |= player & possible;
+        }
+        //printBool(toBooleanArray(enemy));
+        return result;
+    }
+
+
+    public String toString(){
+        String b = getBinary(board);
+        String c = getBinary(color);
+        StringBuilder result = new StringBuilder();
+        for(int i = 0; i < 64; i++){
+            if(b.charAt(63-i) == '1'){
+                if (c.charAt(63-i) == '1'){
+                    result.append("X ");
+                }
+                else {
+                    result.append("O ");
+                }
+            }
+            else {
+                result.append(". ");
+            }
+            if ((i%8) == 7){
+                result.append("\n");
+            }
+        }
+        return result.toString();
+    }
 
     //debugging methods
     public static String getBinary(long numb) {

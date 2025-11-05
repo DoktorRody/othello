@@ -64,7 +64,7 @@ public class playing_with_longs {
         col.put(0,128L);
         for(int i = 1;i < 8;i++){
             long j = col.get(i-1);
-            col.put(i,(1L<<i*7 + 7) + j);
+            col.put(i,(1L<<i*9) + j);
         }
         System.out.println(col);
     }

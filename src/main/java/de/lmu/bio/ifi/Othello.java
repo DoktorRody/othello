@@ -28,7 +28,7 @@ public class Othello implements Game {
             Map.entry(1, 1L),
             Map.entry(2, 513L),
             Map.entry(3, 262657L),
-            Map.entry(4, 262657L),
+            Map.entry(4, 134480512L),
             Map.entry(5, 68853957121L),
             Map.entry(6, 35253226045953L),
             Map.entry(7, 18049651735527937L),
@@ -75,6 +75,22 @@ public class Othello implements Game {
     }
 
     public List<Move> getPossibleMoves(boolean playerOne) {
+        long result = 0L;
+        //use the boolean efficient to get the right players
+        long mask = playerOne ? -1L : 0L;
+        long player = (color & mask) | (getWhite() & ~mask);
+        long enemy  = (color & ~mask) | (getWhite() & mask);
+
+        //check all direktions
+        result |= searchLeft(rightMoves(enemy,board,1,setCol(0,0,0,7)), enemy, player, 1,setCol(0,7,0,7));
+        result |= searchLeft(rightMoves(enemy,board,8,0), enemy, player, 8,0);
+        result |= searchLeft(rightMoves(enemy,board,7,setCol(0,0,0,7)&setRow(0,0,7,7)), enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,0));
+        result |= searchLeft(rightMoves(enemy,board,9,setCol(0,7,0,7)&setRow(0,0,7,7)), enemy, player, 9,setCol(0,0,0,7)&setRow(0,0,7,0));
+
+        result |= searchRight(leftMoves(enemy,board,1,setCol(0,7,0,7)), enemy, player, 1,setCol(0,0,0,7));
+        result |= searchRight(leftMoves(enemy,board,8,0), enemy, player, 8,0);
+        result |= searchRight(leftMoves(enemy,board,7,setCol(0,0,0,7)&setRow(0,0,7,0)), enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,7));
+        result |= searchRight(leftMoves(enemy,board,9,setCol(0,0,0,7)&setRow(0,0,7,0)), enemy, player, 9,setCol(0,7,0,7)&setRow(0,0,7,0));
         return new ArrayList<>();
     }
 
@@ -154,25 +170,51 @@ public class Othello implements Game {
         return !(n == 0);
     }
 
-
-    public long rightMovesBlack(long board, long color) {
-        board <<= 1L;
-        board &= ~col.get(8);
-        return board;
+    //take the enemy's positions and the board, and tells you where you can play right to it
+    //1 is for right, 8 is for going down, 7 down_left 9 down_right
+    // combine this with search Left
+    public long rightMoves(long opposite, long board, long direction, long boarderMask) {
+        opposite <<= direction;
+        opposite &= ~boarderMask;
+        opposite &= ~board;
+        return opposite;
     }
 
-    public long searchLeft(long possible, long enemy,long player){
-        long result = 0;
-        enemy &= ~setCol(0,7,0,7);
-        for (int i = 0; i < 8; i++){
-            enemy <<= 1;
-            possible &= enemy;
-            player <<= 1;
-            result |= player & possible;
+    //1 is for left, 8 is for going up, combine this with search Right
+    //7 up_left 9 up_right
+    public long leftMoves(long opposite, long board, long direction, long boarderMask) {
+        opposite >>= direction;
+        opposite &= ~boarderMask;
+        opposite &= ~board;
+        return opposite;
+    }
+
+    //1 is for left, 8 is for going up, 7 up_left, 9 up_right
+    public long searchLeft(long possible, long enemy,long player, long direction, long boarderMask){
+        long result = direction;
+        enemy &= ~boarderMask;
+        player <<= direction;
+        for (int i = 0; i < 6; i++) {
+            player &= enemy;
+            player <<= direction;
+            result |= player;
         }
-        //printBool(toBooleanArray(enemy));
-        return result;
+        return result & possible;
     }
+
+    //1 is for right, 8 is for going down, 7 down_left, 9 down_right
+    public long searchRight(long possible, long enemy,long player,long direction, long boarderMask){
+        long result = direction;
+        enemy &= ~boarderMask;
+        player >>= direction;
+        for (int i = 0; i < 6; i++) {
+            player &= enemy;
+            player >>= direction;
+            result |= player;
+        }
+        return result & possible;
+    }
+
 
 
     public String toString(){

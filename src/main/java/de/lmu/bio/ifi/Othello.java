@@ -6,15 +6,20 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class Othello implements Game {
+    //Idee longs zu verwenden kommt von Volkov Vladyslav
     //tells if there is something set start with nothing set
     long board = 0L;
     //tells if its white (0) or black (1), start with all white
     long color = 0L;
     final static boolean WHITE = false; //Player 2 (O)
     final static boolean BLACK = true; //Player 1 (X)
-    boolean current = BLACK;
+    boolean current;
+    int moves = 0;
+
+
     //map of columns can be transformed to any column or row
     Map<Integer, Long> col = Map.ofEntries(
+            Map.entry(0,0L),
             Map.entry(1, 1L),
             Map.entry(2, 257L),
             Map.entry(3, 65793L),
@@ -25,6 +30,7 @@ public class Othello implements Game {
             Map.entry(8, 72340172838076673L)
     );
     Map<Integer, Long> digUL = Map.ofEntries(
+            Map.entry(0,0L),
             Map.entry(1, 1L),
             Map.entry(2, 513L),
             Map.entry(3, 262657L),
@@ -35,6 +41,7 @@ public class Othello implements Game {
             Map.entry(8, 9205322385119247871L)
     );
     Map<Integer, Long> digUR = Map.ofEntries(
+            Map.entry(0,0L),
             Map.entry(1, 128L),
             Map.entry(2, 16512L),
             Map.entry(3, 2113664L),
@@ -50,11 +57,23 @@ public class Othello implements Game {
         addAPoint(BLACK,4,3);
         addAPoint(WHITE,4,4);
         addAPoint(BLACK,3,4);
+        this.current = BLACK;
     }
 
 
     //outermost layer
     public boolean makeMove(boolean playerOne, int x, int y) {
+        long mask = playerOne ? -1L : 0L;
+        long player = (color & mask) | (getWhite() & ~mask);
+        long pos = getPossibleMovesLong(playerOne);
+
+        if((conditionalOr(true, 0, x, y) & pos) == 0L){
+            return false;
+        }
+        else {
+
+            makeMove(playerOne,x,y);
+        }
         return true;
     }
 
@@ -75,6 +94,14 @@ public class Othello implements Game {
     }
 
     public List<Move> getPossibleMoves(boolean playerOne) {
+        if(playerOne != current){
+            return null;
+        }
+        long result = getPossibleMovesLong(playerOne);
+        return toArrayList(result);
+    }
+
+    public long getPossibleMovesLong(boolean playerOne) {
         long result = 0L;
         //use the boolean efficient to get the right players
         long mask = playerOne ? -1L : 0L;
@@ -91,7 +118,42 @@ public class Othello implements Game {
         result |= searchRight(leftMoves(enemy,board,8,0), enemy, player, 8,0);
         result |= searchRight(leftMoves(enemy,board,7,setCol(0,0,0,7)&setRow(0,0,7,0)), enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,7));
         result |= searchRight(leftMoves(enemy,board,9,setCol(0,0,0,7)&setRow(0,0,7,0)), enemy, player, 9,setCol(0,7,0,7)&setRow(0,0,7,0));
-        return new ArrayList<>();
+        return result;
+    }
+
+    //takes a valid move, and flips all the stones, that should be flipped by it
+    public long flip(long move, long player ,long enemy){
+        long result = 0L;
+        Move m = getMove(move);
+
+        Move n = getMove(searchLeft(move, enemy, player, 1,setCol(0,7,0,7)));
+        result = setRow(result,m.x,n.x, n.y);
+
+        n = getMove(searchLeft(move, enemy, player, 8,0));
+        result = setCol(result,m.x,m.y,n.y);
+
+        n = getMove(searchLeft(move, enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,0)));
+        result = setDiagUL(result,n.x,n.y,Math.abs(n.y - m.y));
+
+        n = getMove(searchLeft(move, enemy, player, 9,setCol(0,0,0,7)&setRow(0,0,7,0)));
+        result = setDiagUR(result,n.x,n.y,Math.abs(n.y - m.y));
+
+
+        n = getMove(searchRight(move, enemy, player, 1,setCol(0,0,0,7)));
+        result = setRow(result,m.x,n.x,n.y);
+        printBool(toBooleanArray(result));
+        System.out.println( "\n");
+
+        n = getMove(searchRight(move, enemy, player, 8,0));
+        result = setCol(result,m.x,m.y,n.y);
+
+        n = getMove(searchRight(move, enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,7)));
+        result = setDiagUR(result,m.x,m.y,Math.abs(m.x - n.y));
+
+        n = getMove(searchRight(move, enemy, player, 9,setCol(0,7,0,7)&setRow(0,0,7,0)));
+        result = setDiagUL(result,m.x,m.y,Math.abs(m.x - n.y));
+
+        return result;
     }
 
 
@@ -154,9 +216,11 @@ public class Othello implements Game {
     }
 
     //bitvector ideas from https://www.baeldung.com/java-bitwise-operators
-    private long conditionalOr(boolean cond, long vector, int x, int y) {
+    public long conditionalOr(boolean cond, long vector, int x, int y) {
         return vector | ((cond ? 1L : 0L) << y * 8 + x);
     }
+
+
 
     //checking methods
     //true, if all the bits are set
@@ -216,6 +280,13 @@ public class Othello implements Game {
     }
 
 
+    //debugging methods
+    public Move getMove(long move){
+        if (move == 0)
+            return new Move(0,0);
+        int i = Long.numberOfTrailingZeros(move);
+        return new Move(i%8,i/8);
+    }
 
     public String toString(){
         String b = getBinary(board);
@@ -240,7 +311,6 @@ public class Othello implements Game {
         return result.toString();
     }
 
-    //debugging methods
     public static String getBinary(long numb) {
         //taken from
         // https://stackoverflow.com/questions/10401263/howto-print-long-in-binary
@@ -257,6 +327,17 @@ public class Othello implements Game {
         for (int i = 0; i < 64; i++) {
             if (help.charAt(63 - i) == '1') {
                 arr[i / 8][i % 8] = true;
+            }
+        }
+        return arr;
+    }
+
+    public static List<Move> toArrayList(long numb) {
+        ArrayList<Move> arr = new ArrayList<>();
+        String help = getBinary(numb);
+        for (int i = 0; i < 64; i++) {
+            if (help.charAt(63 - i) == '1') {
+                arr.add(new Move(i / 8,i % 8));
             }
         }
         return arr;

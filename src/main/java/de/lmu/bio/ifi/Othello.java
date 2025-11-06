@@ -65,14 +65,25 @@ public class Othello implements Game {
     public boolean makeMove(boolean playerOne, int x, int y) {
         long mask = playerOne ? -1L : 0L;
         long player = (color & mask) | (getWhite() & ~mask);
+        long enemy  = (color & ~mask) | (getWhite() & mask);
         long pos = getPossibleMovesLong(playerOne);
 
-        if((conditionalOr(true, 0, x, y) & pos) == 0L){
+        if(gameStatus() != GameStatus.RUNNING){
             return false;
         }
         else {
-
-            makeMove(playerOne,x,y);
+            if ((conditionalOr(true, 0, x, y) & pos) == 0L) {
+                return false;
+            } else {
+                long flip = flip(conditionalOr(true, 0, x, y), player, enemy);
+                board |= flip;
+                if(playerOne) {
+                    color &= ~flip;
+                } else {
+                    color |= flip;
+                }
+                addAPoint(playerOne, x, y);
+            }
         }
         return true;
     }

@@ -26,9 +26,9 @@ public class Runner {
         o.addAPoint(Othello.WHITE,3,5);
 
         System.out.println(o.toString());
-        Othello.printBool(Othello.toBooleanArray(o.searchRight(o.conditionalOr(true,0,0,0),o.color, o.getWhite(), 1, o.setCol(0,0,0,7))));
-//        o.color |= o.flip(o.conditionalOr(true,o.color,0,0),o.color,o.getWhite());
-//        o.board |= o.flip(o.conditionalOr(true,o.color,0,0),o.color,o.getWhite());
+        Othello.printBool(Othello.toBooleanArray(o.propagationRight(0, o.getWhite(), o.color, 1, o.setCol(0,0,0,7))));
+        o.color |= o.flip(o.conditionalOr(true,o.color,0,0),o.color,o.getWhite());
+        o.board |= o.flip(o.conditionalOr(true,o.color,0,0),o.color,o.getWhite());
         System.out.println(o.toString());
 
     }

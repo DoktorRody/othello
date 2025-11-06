@@ -124,35 +124,16 @@ public class Othello implements Game {
     //takes a valid move, and flips all the stones, that should be flipped by it
     public long flip(long move, long player ,long enemy){
         long result = 0L;
-        Move m = getMove(move);
 
-        Move n = getMove(searchLeft(move, enemy, player, 1,setCol(0,7,0,7)));
-        result = setRow(result,m.x,n.x, n.y);
+        result |= propagationLeft(move, enemy, player, 1,setCol(0,7,0,7));
+        result |= propagationLeft(move, enemy, player, 8,0);
+        result |= propagationLeft(move, enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,0));
+        result |= propagationLeft(move, enemy, player, 9,setCol(0,0,0,7)&setRow(0,0,7,0));
 
-        n = getMove(searchLeft(move, enemy, player, 8,0));
-        result = setCol(result,m.x,m.y,n.y);
-
-        n = getMove(searchLeft(move, enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,0)));
-        result = setDiagUL(result,n.x,n.y,Math.abs(n.y - m.y));
-
-        n = getMove(searchLeft(move, enemy, player, 9,setCol(0,0,0,7)&setRow(0,0,7,0)));
-        result = setDiagUR(result,n.x,n.y,Math.abs(n.y - m.y));
-
-
-        n = getMove(searchRight(move, enemy, player, 1,setCol(0,0,0,7)));
-        result = setRow(result,m.x,n.x,n.y);
-        printBool(toBooleanArray(result));
-        System.out.println( "\n");
-
-        n = getMove(searchRight(move, enemy, player, 8,0));
-        result = setCol(result,m.x,m.y,n.y);
-
-        n = getMove(searchRight(move, enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,7)));
-        result = setDiagUR(result,m.x,m.y,Math.abs(m.x - n.y));
-
-        n = getMove(searchRight(move, enemy, player, 9,setCol(0,7,0,7)&setRow(0,0,7,0)));
-        result = setDiagUL(result,m.x,m.y,Math.abs(m.x - n.y));
-
+        result |= propagationRight(move, enemy, player, 1,setCol(0,0,0,7));
+        result |= propagationRight(move, enemy, player, 8,0);
+        result |= propagationRight(move, enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,7));
+        result |= propagationRight(move, enemy, player, 9,setCol(0,7,0,7)&setRow(0,0,7,0));
         return result;
     }
 
@@ -255,7 +236,7 @@ public class Othello implements Game {
 
     //1 is for left, 8 is for going up, 7 up_left, 9 up_right
     public long searchLeft(long possible, long enemy,long player, long direction, long boarderMask){
-        long result = direction;
+        long result = 0L;
         enemy &= ~boarderMask;
         player <<= direction;
         for (int i = 0; i < 6; i++) {
@@ -268,7 +249,7 @@ public class Othello implements Game {
 
     //1 is for right, 8 is for going down, 7 down_left, 9 down_right
     public long searchRight(long possible, long enemy,long player,long direction, long boarderMask){
-        long result = direction;
+        long result = 0L;
         enemy &= ~boarderMask;
         player >>= direction;
         for (int i = 0; i < 6; i++) {
@@ -277,6 +258,32 @@ public class Othello implements Game {
             result |= player;
         }
         return result & possible;
+    }
+
+    //like searchLeft, but returns the walked way,1 is for left, 8 is for going up, 7 up_left, 9 up_right
+    public long propagationLeft(long possible, long enemy,long player, long direction, long boarderMask){
+        long result = 0L;
+        enemy &= ~boarderMask;
+        player <<= direction;
+        for (int i = 0; i < 6; i++) {
+            player &= enemy;
+            result |= player;
+            player <<= direction;
+        }
+        return (result & (possible >> direction)) != 0L ? result : 0L;
+    }
+
+    //like searchRight, but returns the walked way, 1 is for right, 8 is for going down, 7 down_left, 9 down_right
+    public long propagationRight(long possible, long enemy,long player,long direction, long boarderMask){
+        long result = 0L;
+        enemy &= ~boarderMask;
+        player >>= direction;
+        for (int i = 0; i < 6; i++) {
+            player &= enemy;
+            result |= player;
+            player >>= direction;
+        }
+        return (result & (possible << direction)) != 0L ? result : 0L;
     }
 
 

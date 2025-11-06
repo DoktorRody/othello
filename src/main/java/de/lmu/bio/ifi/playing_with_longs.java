@@ -60,13 +60,16 @@ public class playing_with_longs {
 //        long moin = 1L << 42;
 //        System.out.println(moin);
 
-        HashMap<Integer,Long> col = new HashMap<>();
-        col.put(0,128L);
-        for(int i = 1;i < 8;i++){
-            long j = col.get(i-1);
-            col.put(i,(1L<<i*9) + j);
-        }
-        System.out.println(col);
+//        HashMap<Integer,Long> col = new HashMap<>();
+//        col.put(0,128L);
+//        for(int i = 1;i < 8;i++){
+//            long j = col.get(i-1);
+//            col.put(i,(1L<<i*9) + j);
+//        }
+//        System.out.println(col);
+
+        System.out.println(Othello.getBinary(67108927));
+        System.out.println(Othello.getBinary(134217854));
     }
 
     /* might be usefull:

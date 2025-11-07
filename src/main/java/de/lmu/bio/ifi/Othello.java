@@ -359,6 +359,12 @@ public class Othello implements Game {
         return arr;
     }
 
+    public static void printMoves(List<Move> l){
+        for (Move m:l){
+            System.out.println(m.x + " " + m.y);
+        }
+    }
+
     public static void printBool(boolean[][] bool) {
         System.out.println(
                 Arrays.stream(bool)

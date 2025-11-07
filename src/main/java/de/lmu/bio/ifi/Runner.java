@@ -28,6 +28,5 @@ public class Runner {
         o.makeMove(Othello.WHITE,2,3);
         o.makeMove(Othello.BLACK,1,2);
         System.out.println(o.toString());
-        //hi
     }
 }

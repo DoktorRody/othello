@@ -80,6 +80,7 @@ public class Othello implements Game {
                 long p = playerOne ? -1L : 0L;
                 color = (color & ~flip) | (flip & p);
                 addAPoint(playerOne, x, y);
+                current  = !current;
             }
         }
         return true;

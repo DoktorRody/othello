@@ -77,11 +77,8 @@ public class Othello implements Game {
             } else {
                 long flip = flip(conditionalOr(true, 0, x, y), player, enemy);
                 board |= flip;
-                if(playerOne) {
-                    color &= ~flip;
-                } else {
-                    color |= flip;
-                }
+                long p = playerOne ? -1L : 0L;
+                color = (color & ~flip) | (flip & p);
                 addAPoint(playerOne, x, y);
             }
         }
@@ -239,7 +236,7 @@ public class Othello implements Game {
     //1 is for left, 8 is for going up, combine this with search Right
     //7 up_left 9 up_right
     public long leftMoves(long opposite, long board, long direction, long boarderMask) {
-        opposite >>= direction;
+        opposite >>>= direction;
         opposite &= ~boarderMask;
         opposite &= ~board;
         return opposite;
@@ -262,10 +259,10 @@ public class Othello implements Game {
     public long searchRight(long possible, long enemy,long player,long direction, long boarderMask){
         long result = 0L;
         enemy &= ~boarderMask;
-        player >>= direction;
+        player >>>= direction;
         for (int i = 0; i < 6; i++) {
             player &= enemy;
-            player >>= direction;
+            player >>>= direction;
             result |= player;
         }
         return result & possible;
@@ -275,26 +272,26 @@ public class Othello implements Game {
     public long propagationLeft(long possible, long enemy,long player, long direction, long boarderMask){
         long result = 0L;
         enemy &= ~boarderMask;
-        player <<= direction;
+        possible >>>= direction;
         for (int i = 0; i < 6; i++) {
-            player &= enemy;
-            result |= player;
-            player <<= direction;
+            possible &= enemy;
+            result |= possible;
+            possible >>>= direction;
         }
-        return (result & (possible >> direction)) != 0L ? result : 0L;
+        return (result & (player << direction)) != 0L ? result : 0L;
     }
 
     //like searchRight, but returns the walked way, 1 is for right, 8 is for going down, 7 down_left, 9 down_right
     public long propagationRight(long possible, long enemy,long player,long direction, long boarderMask){
         long result = 0L;
         enemy &= ~boarderMask;
-        player >>= direction;
+        possible <<= direction;
         for (int i = 0; i < 6; i++) {
-            player &= enemy;
-            result |= player;
-            player >>= direction;
+            possible &= enemy;
+            result |= possible;
+            possible <<= direction;
         }
-        return (result & (possible << direction)) != 0L ? result : 0L;
+        return (result & (player >>> direction)) != 0L ? result : 0L;
     }
 
 
@@ -326,6 +323,7 @@ public class Othello implements Game {
                 result.append("\n");
             }
         }
+        result.deleteCharAt(result.length()-1);
         return result.toString();
     }
 

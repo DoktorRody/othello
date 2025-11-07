@@ -10,10 +10,25 @@ public class Runner {
         Othello o = new Othello();
         //Othello.printBool(Othello.toBooleanArray(o.color));
         System.out.println(o.toString());
-        o.makeMove(Othello.BLACK,3,2);
-        o.makeMove(Othello.WHITE,4,2);
-        o.makeMove(Othello.BLACK,5,2);
+        o.makeMove(Othello.BLACK,5,4);
         System.out.println(o.toString());
-
+        System.out.println("");
+        o.makeMove(Othello.WHITE,5,3);
+        System.out.println(o.toString());
+        System.out.println("");
+        o.makeMove(Othello.BLACK,4,2);
+        System.out.println(o.toString());
+        System.out.println("");
+        o.makeMove(Othello.WHITE,5,5);
+        System.out.println(o.toString());
+        System.out.println("");
+        o.makeMove(Othello.BLACK,2,4);
+        System.out.println(o.toString());
+        System.out.println("");
+        o.makeMove(Othello.WHITE,2,3);
+        System.out.println(o.toString());
+        System.out.println("");
+        o.makeMove(Othello.BLACK,1,2);
+        System.out.println(o.toString());
     }
 }

@@ -361,6 +361,10 @@ public class Othello implements Game {
     }
 
     public static void printMoves(List<Move> l){
+        if(l == null){
+            System.out.println("No possible moves, because its the other players turn");
+            return;
+        }
         for (Move m:l){
             System.out.println(m.x + " " + m.y);
         }

@@ -78,7 +78,6 @@ public class Othello implements Game {
 
 
         if ((move & pos) == 0L) {
-            System.out.println("hier nicht");
             return false;
         } else {
             long flip = flip(move, player, enemy);

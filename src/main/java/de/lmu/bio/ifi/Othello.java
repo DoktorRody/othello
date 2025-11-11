@@ -321,10 +321,11 @@ public class Othello implements Game {
                 result.append(". ");
             }
             if ((i%8) == 7){
+                result.deleteCharAt(result.length()-1);
                 result.append("\n");
             }
         }
-        result.delete(result.length()-2,result.length());
+        result.delete(result.length()-1,result.length());
         return result.toString();
     }
 

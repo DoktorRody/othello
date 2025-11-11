@@ -19,7 +19,7 @@ public class Othello implements Game {
 
     //map of columns can be transformed to any column or row
     Map<Integer, Long> col = Map.ofEntries(
-            Map.entry(0,0L),
+            Map.entry(0, 0L),
             Map.entry(1, 1L),
             Map.entry(2, 257L),
             Map.entry(3, 65793L),
@@ -30,7 +30,7 @@ public class Othello implements Game {
             Map.entry(8, 72340172838076673L)
     );
     Map<Integer, Long> digUL = Map.ofEntries(
-            Map.entry(0,0L),
+            Map.entry(0, 0L),
             Map.entry(1, 1L),
             Map.entry(2, 513L),
             Map.entry(3, 262657L),
@@ -41,7 +41,7 @@ public class Othello implements Game {
             Map.entry(8, 9205322385119247871L)
     );
     Map<Integer, Long> digUR = Map.ofEntries(
-            Map.entry(0,0L),
+            Map.entry(0, 0L),
             Map.entry(1, 128L),
             Map.entry(2, 16512L),
             Map.entry(3, 2113664L),
@@ -53,35 +53,40 @@ public class Othello implements Game {
     );
 
     public Othello() {
-        addAPoint(WHITE,3,3);
-        addAPoint(BLACK,4,3);
-        addAPoint(WHITE,4,4);
-        addAPoint(BLACK,3,4);
+        addAPoint(WHITE, 3, 3);
+        addAPoint(BLACK, 4, 3);
+        addAPoint(WHITE, 4, 4);
+        addAPoint(BLACK, 3, 4);
         this.current = BLACK;
     }
 
 
     //outermost layer
     public boolean makeMove(boolean playerOne, int x, int y) {
-        long mask = playerOne ? -1L : 0L;
-        long player = (color & mask) | (getWhite() & ~mask);
-        long enemy  = (color & ~mask) | (getWhite() & mask);
-        long pos = getPossibleMovesLong(playerOne);
-
-        if(gameStatus() != GameStatus.RUNNING){
+        if (gameStatus() != GameStatus.RUNNING) {
             return false;
         }
-        else {
-            if ((conditionalOr(true, 0, x, y) & pos) == 0L) {
-                return false;
-            } else {
-                long flip = flip(conditionalOr(true, 0, x, y), player, enemy);
-                board |= flip;
-                long p = playerOne ? -1L : 0L;
-                color = (color & ~flip) | (flip & p);
-                addAPoint(playerOne, x, y);
-                current  = !current;
-            }
+        if (playerOne != current) {
+            return false;
+        }
+
+        long mask = playerOne ? -1L : 0L;
+        long player = (color & mask) | (getWhite() & ~mask);
+        long enemy = (color & ~mask) | (getWhite() & mask);
+        long pos = getPossibleMovesLong(playerOne);
+        long move = conditionalOr(true, 0, x, y);
+
+
+        if ((move & pos) == 0L) {
+            System.out.println("hier nicht");
+            return false;
+        } else {
+            long flip = flip(move, player, enemy);
+            board |= flip;
+            long p = playerOne ? -1L : 0L;
+            color = (color & ~flip) | (flip & p);
+            addAPoint(playerOne, x, y);
+            current = !current;
         }
         return true;
     }
@@ -103,7 +108,7 @@ public class Othello implements Game {
     }
 
     public List<Move> getPossibleMoves(boolean playerOne) {
-        if(playerOne != current){
+        if (playerOne != current) {
             return null;
         }
         long result = getPossibleMovesLong(playerOne);
@@ -115,37 +120,36 @@ public class Othello implements Game {
         //use the boolean efficient to get the right players
         long mask = playerOne ? -1L : 0L;
         long player = (color & mask) | (getWhite() & ~mask);
-        long enemy  = (color & ~mask) | (getWhite() & mask);
+        long enemy = (color & ~mask) | (getWhite() & mask);
 
         //check all direktions
-        result |= searchLeft(rightMoves(enemy,board,1,setCol(0,0,0,7)), enemy, player, 1,setCol(0,7,0,7));
-        result |= searchLeft(rightMoves(enemy,board,8,0), enemy, player, 8,0);
-        result |= searchLeft(rightMoves(enemy,board,7,setCol(0,0,0,7)&setRow(0,0,7,7)), enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,0));
-        result |= searchLeft(rightMoves(enemy,board,9,setCol(0,7,0,7)&setRow(0,0,7,7)), enemy, player, 9,setCol(0,0,0,7)&setRow(0,0,7,0));
+        result |= searchLeft(rightMoves(enemy, board, 1, setCol(0, 0, 0, 7)), enemy, player, 1, setCol(0, 7, 0, 7));
+        result |= searchLeft(rightMoves(enemy, board, 8, 0), enemy, player, 8, 0);
+        result |= searchLeft(rightMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
+        result |= searchLeft(rightMoves(enemy, board, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0));
 
-        result |= searchRight(leftMoves(enemy,board,1,setCol(0,7,0,7)), enemy, player, 1,setCol(0,0,0,7));
-        result |= searchRight(leftMoves(enemy,board,8,0), enemy, player, 8,0);
-        result |= searchRight(leftMoves(enemy,board,7,setCol(0,0,0,7)&setRow(0,0,7,0)), enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,7));
-        result |= searchRight(leftMoves(enemy,board,9,setCol(0,0,0,7)&setRow(0,0,7,0)), enemy, player, 9,setCol(0,7,0,7)&setRow(0,0,7,0));
+        result |= searchRight(leftMoves(enemy, board, 1, setCol(0, 7, 0, 7)), enemy, player, 1, setCol(0, 0, 0, 7));
+        result |= searchRight(leftMoves(enemy, board, 8, 0), enemy, player, 8, 0);
+        result |= searchRight(leftMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 7));
+        result |= searchRight(leftMoves(enemy, board, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0)), enemy, player, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
         return result;
     }
 
     //takes a valid move, and flips all the stones, that should be flipped by it
-    public long flip(long move, long player ,long enemy){
+    public long flip(long move, long player, long enemy) {
         long result = 0L;
 
-        result |= propagationLeft(move, enemy, player, 1,setCol(0,7,0,7));
-        result |= propagationLeft(move, enemy, player, 8,0);
-        result |= propagationLeft(move, enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,0));
-        result |= propagationLeft(move, enemy, player, 9,setCol(0,0,0,7)&setRow(0,0,7,0));
+        result |= propagationLeft(move, enemy, player, 1, setCol(0, 7, 0, 7));
+        result |= propagationLeft(move, enemy, player, 8, 0);
+        result |= propagationLeft(move, enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
+        result |= propagationLeft(move, enemy, player, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0));
 
-        result |= propagationRight(move, enemy, player, 1,setCol(0,0,0,7));
-        result |= propagationRight(move, enemy, player, 8,0);
-        result |= propagationRight(move, enemy, player, 7,setCol(0,7,0,7)&setRow(0,0,7,7));
-        result |= propagationRight(move, enemy, player, 9,setCol(0,7,0,7)&setRow(0,0,7,0));
+        result |= propagationRight(move, enemy, player, 1, setCol(0, 0, 0, 7));
+        result |= propagationRight(move, enemy, player, 8, 0);
+        result |= propagationRight(move, enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 7));
+        result |= propagationRight(move, enemy, player, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
         return result;
     }
-
 
 
     //changing stuff methods:
@@ -156,30 +160,30 @@ public class Othello implements Game {
 
     }
 
-    public long getWhite(){
+    public long getWhite() {
         return board & ~color;
     }
 
     //set a columns and rows
     public long setCol(long vector, int x, int yStart, int yFinish) {
-        long l = col.get(Math.abs(yStart-yFinish)+1) << yStart*8 + x;
+        long l = col.get(Math.abs(yStart - yFinish) + 1) << yStart * 8 + x;
         return vector | l;
     }
 
-    public long setRow(long vector, int xStart, int  xFinish, int y) {
-        long l = col.get(Math.abs(xStart-xFinish)+1);
+    public long setRow(long vector, int xStart, int xFinish, int y) {
+        long l = col.get(Math.abs(xStart - xFinish) + 1);
         l = flipDiag(l);
-        l <<= y*8 + xStart;
+        l <<= y * 8 + xStart;
         return vector | l;
     }
 
-    public long setDiagUL(long vector, int xStart, int yStart, int length){
-        long l = digUL.get(length) << xStart + yStart*8;
+    public long setDiagUL(long vector, int xStart, int yStart, int length) {
+        long l = digUL.get(length) << xStart + yStart * 8;
         return vector | l;
     }
 
-    public long setDiagUR(long vector, int xStart, int yStart, int length){
-        long l = Long.rotateLeft(digUR.get(length),xStart + yStart*8 - 7);
+    public long setDiagUR(long vector, int xStart, int yStart, int length) {
+        long l = Long.rotateLeft(digUR.get(length), xStart + yStart * 8 - 7);
         return vector | l;
     }
 
@@ -209,7 +213,6 @@ public class Othello implements Game {
     public long conditionalOr(boolean cond, long vector, int x, int y) {
         return vector | ((cond ? 1L : 0L) << y * 8 + x);
     }
-
 
 
     //checking methods
@@ -244,7 +247,7 @@ public class Othello implements Game {
     }
 
     //1 is for left, 8 is for going up, 7 up_left, 9 up_right
-    public long searchLeft(long possible, long enemy,long player, long direction, long boarderMask){
+    public long searchLeft(long possible, long enemy, long player, long direction, long boarderMask) {
         long result = 0L;
         enemy &= ~boarderMask;
         player <<= direction;
@@ -257,7 +260,7 @@ public class Othello implements Game {
     }
 
     //1 is for right, 8 is for going down, 7 down_left, 9 down_right
-    public long searchRight(long possible, long enemy,long player,long direction, long boarderMask){
+    public long searchRight(long possible, long enemy, long player, long direction, long boarderMask) {
         long result = 0L;
         enemy &= ~boarderMask;
         player >>>= direction;
@@ -270,7 +273,7 @@ public class Othello implements Game {
     }
 
     //like searchLeft, but returns the walked way,1 is for left, 8 is for going up, 7 up_left, 9 up_right
-    public long propagationLeft(long possible, long enemy,long player, long direction, long boarderMask){
+    public long propagationLeft(long possible, long enemy, long player, long direction, long boarderMask) {
         long result = 0L;
         enemy &= ~boarderMask;
         possible >>>= direction;
@@ -283,7 +286,7 @@ public class Othello implements Game {
     }
 
     //like searchRight, but returns the walked way, 1 is for right, 8 is for going down, 7 down_left, 9 down_right
-    public long propagationRight(long possible, long enemy,long player,long direction, long boarderMask){
+    public long propagationRight(long possible, long enemy, long player, long direction, long boarderMask) {
         long result = 0L;
         enemy &= ~boarderMask;
         possible <<= direction;
@@ -297,35 +300,33 @@ public class Othello implements Game {
 
 
     //debugging methods
-    public Move getMove(long move){
+    public Move getMove(long move) {
         if (move == 0)
-            return new Move(0,0);
+            return new Move(0, 0);
         int i = Long.numberOfTrailingZeros(move);
-        return new Move(i%8,i/8);
+        return new Move(i % 8, i / 8);
     }
 
-    public String toString(){
+    public String toString() {
         String b = getBinary(board);
         String c = getBinary(color);
         StringBuilder result = new StringBuilder();
-        for(int i = 0; i < 64; i++){
-            if(b.charAt(63-i) == '1'){
-                if (c.charAt(63-i) == '1'){
+        for (int i = 0; i < 64; i++) {
+            if (b.charAt(63 - i) == '1') {
+                if (c.charAt(63 - i) == '1') {
                     result.append("X ");
-                }
-                else {
+                } else {
                     result.append("O ");
                 }
-            }
-            else {
+            } else {
                 result.append(". ");
             }
-            if ((i%8) == 7){
-                result.deleteCharAt(result.length()-1);
+            if ((i % 8) == 7) {
+                result.deleteCharAt(result.length() - 1);
                 result.append("\n");
             }
         }
-        result.delete(result.length()-1,result.length());
+        result.delete(result.length() - 1, result.length());
         return result.toString();
     }
 
@@ -355,18 +356,18 @@ public class Othello implements Game {
         String help = getBinary(numb);
         for (int i = 0; i < 64; i++) {
             if (help.charAt(63 - i) == '1') {
-                arr.add(new Move(i % 8,i / 8));
+                arr.add(new Move(i % 8, i / 8));
             }
         }
         return arr;
     }
 
-    public static void printMoves(List<Move> l){
-        if(l == null){
+    public static void printMoves(List<Move> l) {
+        if (l == null) {
             System.out.println("No possible moves, because its the other players turn");
             return;
         }
-        for (Move m:l){
+        for (Move m : l) {
             System.out.println(m.x + " " + m.y);
         }
     }

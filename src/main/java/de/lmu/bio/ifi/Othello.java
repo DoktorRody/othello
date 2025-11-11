@@ -91,7 +91,7 @@ public class Othello implements Game {
     }
 
     public GameStatus gameStatus() {
-        //add something for no legal moves
+        //ad something for no possible moves
         if (board == -1L) {
             if (Long.bitCount(color) == 32) {
                 return GameStatus.DRAW;

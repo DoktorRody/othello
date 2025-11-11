@@ -11,6 +11,7 @@ public class Runner {
         //Othello.printBool(Othello.toBooleanArray(o.color));
         o.makeMove(Othello.BLACK,5,4);
         System.out.println(o.toString());
+        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
         o.makeMove(Othello.WHITE,5,3);
         o.getPossibleMoves(Othello.BLACK);
         o.makeMove(Othello.BLACK,4,2);

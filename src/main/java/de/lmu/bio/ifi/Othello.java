@@ -57,7 +57,7 @@ public class Othello implements Game {
         addAPoint(BLACK,4,3);
         addAPoint(WHITE,4,4);
         addAPoint(BLACK,3,4);
-        this.current = WHITE;
+        this.current = BLACK;
     }
 
 
@@ -324,7 +324,7 @@ public class Othello implements Game {
                 result.append("\n");
             }
         }
-        result.deleteCharAt(result.length()-1);
+        result.delete(result.length()-2,result.length());
         return result.toString();
     }
 

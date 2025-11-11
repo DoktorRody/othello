@@ -354,7 +354,7 @@ public class Othello implements Game {
         String help = getBinary(numb);
         for (int i = 0; i < 64; i++) {
             if (help.charAt(63 - i) == '1') {
-                arr.add(new Move(i / 8,i % 8));
+                arr.add(new Move(i % 8,i / 8));
             }
         }
         return arr;

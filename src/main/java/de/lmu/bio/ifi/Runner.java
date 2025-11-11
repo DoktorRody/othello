@@ -21,6 +21,7 @@ public class Runner {
 
         o.makeMove(Othello.BLACK,4,2);
         System.out.println(o.toString());
+        //hier
         Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
 
         o.makeMove(Othello.WHITE,5,5);

@@ -121,6 +121,8 @@ public class Othello implements Game {
         long player = (color & mask) | (getWhite() & ~mask);
         long enemy = (color & ~mask) | (getWhite() & mask);
 
+        printBool(toBooleanArray(searchLeft(rightMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0))));
+
         //check all direktions
         result |= searchLeft(rightMoves(enemy, board, 1, setCol(0, 0, 0, 7)), enemy, player, 1, setCol(0, 7, 0, 7));
         result |= searchLeft(rightMoves(enemy, board, 8, 0), enemy, player, 8, 0);
@@ -211,6 +213,10 @@ public class Othello implements Game {
     //bitvector ideas from https://www.baeldung.com/java-bitwise-operators
     public long conditionalOr(boolean cond, long vector, int x, int y) {
         return vector | ((cond ? 1L : 0L) << y * 8 + x);
+    }
+
+    public long andPos(long vector, int x, int y) {
+        return vector & (1L << y * 8 + x);
     }
 
 

@@ -32,7 +32,7 @@ public class Runner {
         o.addAPoint(Othello.WHITE,6,6);
 
         System.out.println(o.toString());
-        o.current = Othello.WHITE;
-        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
+        o.current = Othello.BLACK;
+        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
         }
 }

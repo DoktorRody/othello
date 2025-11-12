@@ -90,14 +90,16 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
             }
             //shows the possible moves
             if (game.andPos(game.getPossibleMovesLong(player), ((OTHButton) node).c, ((OTHButton) node).r) != 0L) {
-                ((OTHButton) node).setText("❌");
+                ((OTHButton) node).setText("☜");
             } else {
                 //check where the Buttons are set already
                 if (game.andPos(game.board, ((OTHButton) node).c, ((OTHButton) node).r) != 0L) {
                     if (game.andPos(game.color, ((OTHButton) node).c, ((OTHButton) node).r) != 0L) {
-                        ((OTHButton) node).setText("⬤");
+                        ((OTHButton) node).setText("⬜");
+                        //⬤
                     } else {
-                        ((OTHButton) node).setText("⚪");
+                        ((OTHButton) node).setText("⚫");
+                        //
                     }
                 } else {
                     ((OTHButton) node).setText("");
@@ -140,20 +142,6 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
                 this.setOnAction(null);
                 player = !player;
                 init(layout, game, player);
-            }
-        }
-
-        public void updateGUI() {
-            String b = Othello.getBinary(game.board);
-            String c = Othello.getBinary(game.color);
-            for (int i = 0; i < 64; i++) {
-                if (b.charAt(63 - i) == '1') {
-                    if (c.charAt(63 - i) == '1') {
-                        setText("⬤");
-                    } else {
-                        setText("⚪");
-                    }
-                }
             }
         }
     }

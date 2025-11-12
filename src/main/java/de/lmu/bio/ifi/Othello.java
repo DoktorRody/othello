@@ -121,7 +121,7 @@ public class Othello implements Game {
         long player = (color & mask) | (getWhite() & ~mask);
         long enemy = (color & ~mask) | (getWhite() & mask);
 
-        printBool(toBooleanArray(searchLeft(rightMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0))));
+        //printBool(toBooleanArray(searchLeft(rightMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0))));
 
         //check all direktions
         result |= searchLeft(rightMoves(enemy, board, 1, setCol(0, 0, 0, 7)), enemy, player, 1, setCol(0, 7, 0, 7));

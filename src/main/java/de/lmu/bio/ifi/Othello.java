@@ -121,18 +121,19 @@ public class Othello implements Game {
         long player = (color & mask) | (getWhite() & ~mask);
         long enemy = (color & ~mask) | (getWhite() & mask);
 
-        //printBool(toBooleanArray(searchLeft(rightMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0))));
-
         //check all direktions
         result |= searchLeft(rightMoves(enemy, board, 1, setCol(0, 0, 0, 7)), enemy, player, 1, setCol(0, 7, 0, 7));
         result |= searchLeft(rightMoves(enemy, board, 8, 0), enemy, player, 8, 0);
+        //bug here with mask?
         result |= searchLeft(rightMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
+        //or here?
         result |= searchLeft(rightMoves(enemy, board, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0));
 
         result |= searchRight(leftMoves(enemy, board, 1, setCol(0, 7, 0, 7)), enemy, player, 1, setCol(0, 0, 0, 7));
         result |= searchRight(leftMoves(enemy, board, 8, 0), enemy, player, 8, 0);
         result |= searchRight(leftMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 7));
-        result |= searchRight(leftMoves(enemy, board, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0)), enemy, player, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
+        //removed the leftMoves-Mask, because it is causing a bug
+        result |= searchRight(leftMoves(enemy, board, 9, 0), enemy, player, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
         return result;
     }
 
@@ -251,7 +252,7 @@ public class Othello implements Game {
         return opposite;
     }
 
-    //1 is for left, 8 is for going up, 7 up_left, 9 up_right
+    //1 is for left, 8 is for going down, 7 down_left, 9 down_right
     public long searchLeft(long possible, long enemy, long player, long direction, long boarderMask) {
         long result = 0L;
         enemy &= ~boarderMask;
@@ -264,7 +265,7 @@ public class Othello implements Game {
         return result & possible;
     }
 
-    //1 is for right, 8 is for going down, 7 down_left, 9 down_right
+    //1 is for right, 8 is for going up, 7 up_right, 9 up_left
     public long searchRight(long possible, long enemy, long player, long direction, long boarderMask) {
         long result = 0L;
         enemy &= ~boarderMask;

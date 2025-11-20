@@ -86,7 +86,7 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
         for (Node node : layout.getChildren()) {
             i++;
             //ugly solution to avoid my reset Button
-            if (i > 63) {
+            if (i > 64) {
                 break;
             }
             //shows the possible moves
@@ -96,10 +96,10 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
                 //check where the Buttons are set already
                 if (game.andPos(game.board, ((OTHButton) node).c, ((OTHButton) node).r) != 0L) {
                     if (game.andPos(game.color, ((OTHButton) node).c, ((OTHButton) node).r) != 0L) {
-                        ((OTHButton) node).setText("⬜");
+                        ((OTHButton) node).setText("⚫");
                         //⬤
                     } else {
-                        ((OTHButton) node).setText("⚫");
+                        ((OTHButton) node).setText("⬜");
                         //
                     }
                 } else {

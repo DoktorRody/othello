@@ -11,8 +11,8 @@ public class Othello implements Game {
     long board = 0L;
     //tells if its white (0) or black (1), start with all white
     long color = 0L;
-    final static boolean WHITE = false; //Player 2 (O)
-    final static boolean BLACK = true; //Player 1 (X)
+    final static boolean WHITE = false; //Player 2 (O) ⬜
+    final static boolean BLACK = true; //Player 1 (X) ⚫
     boolean current;
     int moves = 0;
 
@@ -57,7 +57,6 @@ public class Othello implements Game {
         addAPoint(BLACK, 4, 3);
         addAPoint(WHITE, 4, 4);
         addAPoint(BLACK, 3, 4);
-        addAPoint(BLACK, 7, 7);
         this.current = BLACK;
     }
 

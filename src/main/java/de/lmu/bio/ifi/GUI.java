@@ -81,6 +81,7 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
         String b = Othello.getBinary(game.board);
         String c = Othello.getBinary(game.color);
         int i = 0;
+        long posMov = game.getPossibleMovesLong(player);
 
         for (Node node : layout.getChildren()) {
             i++;
@@ -89,7 +90,7 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
                 break;
             }
             //shows the possible moves
-            if (game.andPos(game.getPossibleMovesLong(player), ((OTHButton) node).c, ((OTHButton) node).r) != 0L) {
+            if (game.andPos(posMov, ((OTHButton) node).c, ((OTHButton) node).r) != 0L) {
                 ((OTHButton) node).setText("☜");
             } else {
                 //check where the Buttons are set already

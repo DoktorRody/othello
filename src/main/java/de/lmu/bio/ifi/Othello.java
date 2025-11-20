@@ -121,19 +121,22 @@ public class Othello implements Game {
         long player = (color & mask) | (getWhite() & ~mask);
         long enemy = (color & ~mask) | (getWhite() & mask);
 
+        //printBool(toBooleanArray(searchLeft(rightMoves(enemy, board, 9, 0), enemy, player, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0))));
+
         //check all direktions
         result |= searchLeft(rightMoves(enemy, board, 1, setCol(0, 0, 0, 7)), enemy, player, 1, setCol(0, 7, 0, 7));
         result |= searchLeft(rightMoves(enemy, board, 8, 0), enemy, player, 8, 0);
-        //bug here with mask?
         result |= searchLeft(rightMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
         //or here?
-        result |= searchLeft(rightMoves(enemy, board, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 7)), enemy, player, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0));
+        result |= searchLeft(rightMoves(enemy, board, 9, 0), enemy, player, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0));
 
         result |= searchRight(leftMoves(enemy, board, 1, setCol(0, 7, 0, 7)), enemy, player, 1, setCol(0, 0, 0, 7));
         result |= searchRight(leftMoves(enemy, board, 8, 0), enemy, player, 8, 0);
         result |= searchRight(leftMoves(enemy, board, 7, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0)), enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 7));
         //removed the leftMoves-Mask, because it is causing a bug
         result |= searchRight(leftMoves(enemy, board, 9, 0), enemy, player, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
+
+        printBool(toBooleanArray(result));
         return result;
     }
 

@@ -9,17 +9,35 @@ public class Runner {
     public static void main(String[] args) {
         Othello o = new Othello();
         System.out.println(o.toString());
-        System.out.println("");
-
-        o.addAPoint(Othello.BLACK,5,5);
-
-        o.addAPoint(Othello.WHITE,4,5);
-        o.addAPoint(Othello.WHITE,6,5);
-        o.addAPoint(Othello.WHITE,6,6);
-        o.addAPoint(Othello.WHITE,6,7);
+        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
 
 
+        o.makeMove(Othello.BLACK,5,4);
+        System.out.println(o.toString());
+        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
+
+        o.makeMove(Othello.WHITE,5,3);
         System.out.println(o.toString());
         Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
-        }
+
+        o.makeMove(Othello.BLACK,4,2);
+        System.out.println(o.toString());
+        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
+
+        o.makeMove(Othello.WHITE,5,5);
+        System.out.println(o.toString());
+        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
+
+        o.makeMove(Othello.BLACK,2,4);
+        System.out.println(o.toString());
+        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
+
+        o.makeMove(Othello.WHITE,2,3);
+        System.out.println(o.toString());
+        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
+
+        o.makeMove(Othello.BLACK,1,2);
+        System.out.println(o.toString());
+        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
+    }
 }

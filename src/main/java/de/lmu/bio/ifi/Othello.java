@@ -76,6 +76,10 @@ public class Othello implements Game {
         long pos = getPossibleMovesLong(playerOne);
         long move = conditionalOr(true, 0, x, y);
 
+        if(pos == 0){
+            //skip move
+            return false;
+        }
 
         if ((move & pos) == 0L) {
             return false;

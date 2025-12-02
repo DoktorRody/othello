@@ -5,6 +5,7 @@ import szte.mi.RandomAi;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
 public class Runner {
@@ -12,6 +13,7 @@ public class Runner {
         RandomAi play = new RandomAi();
         play.init(0,100,new Random());
 
+        System.out.println((Othello.toArrayList(0)).isEmpty());
 
 
 //        Othello o = new Othello();

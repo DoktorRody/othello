@@ -25,8 +25,12 @@ public class RandomAi implements Player{
             game.makeMove(!blackgame,prevMove.x, prevMove.y);
         }
         List<Move> pos = game.getPossibleMoves(blackgame);
-        Move rndMove = pos.get(rnd.nextInt(pos.size()));
-        game.makeMove(blackgame,rndMove.x, rndMove.y);
-        return rndMove;
+        if(!pos.isEmpty()) {
+            Move rndMove = pos.get(rnd.nextInt(pos.size()));
+            game.makeMove(blackgame, rndMove.x, rndMove.y);
+            return rndMove;
+        } else {
+            return null;
+        }
     }
 }

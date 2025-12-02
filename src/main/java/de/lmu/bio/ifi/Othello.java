@@ -110,6 +110,7 @@ public class Othello implements Game {
         return GameStatus.RUNNING;
     }
 
+    //list is empty, if there are no possible moves
     public List<Move> getPossibleMoves(boolean playerOne) {
         if (playerOne != current) {
             return null;
@@ -223,6 +224,15 @@ public class Othello implements Game {
         return vector & (1L << y * 8 + x);
     }
 
+    //copy constructor
+    public Othello copyConst(){
+        Othello copy = new Othello();
+        copy.board = this.board;
+        copy.color = this.color;
+        copy.current = this.current;
+        return copy;
+    }
+
 
     //checking methods
     //true, if all the bits are set
@@ -306,7 +316,6 @@ public class Othello implements Game {
         }
         return (result & (player >>> direction)) != 0L ? result : 0L;
     }
-
 
     //debugging methods
     public Move getMove(long move) {

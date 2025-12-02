@@ -20,8 +20,11 @@ import javafx.stage.Stage;
 
 import de.lmu.bio.ifi.Othello;
 import szte.mi.Move;
+import szte.mi.Player;
+import szte.mi.RandomAi;
 
 import javax.swing.*;
+import java.util.Random;
 
 //recycles parts of the TicTacToe sample solution
 public class GUI extends Application implements EventHandler<ActionEvent> {
@@ -29,6 +32,7 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
     int bSize = 60;
     private Label statusLabel;
     boolean player = true;
+    Player ai = new RandomAi();
 
     public static void main(String[] args) {
         launch(args);
@@ -60,6 +64,8 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
         statusLabel = new Label("Status: " + game.gameStatus());
         layout.add(statusLabel, 0, 4, 3, 1);
 
+        //init ai
+        ai.init(1,50000,new Random());
         //make scene
         init(layout, game, player);
         window.setScene(new Scene(root, 500, 500));
@@ -138,10 +144,21 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
         public void clicked() {
             Move m = new Move(this.c, this.r);
             if (game.makeMove(game.current, m.x, m.y)) {
+                //human move
                 statusLabel.setText("Status: " + game.gameStatus());
                 //remove ActionListener after it was clicked once -> further clicks have no effect
                 this.setOnAction(null);
                 player = !player;
+
+                //ai move
+                Move aiM = ai.nextMove(m,50000,50000);
+                if(aiM != null && game.makeMove(game.current, aiM.x, aiM.y)) {
+                    player = !player;
+                    statusLabel.setText("Status: " + game.gameStatus());
+                }
+                else {
+                    System.out.println("no moves");
+                }
                 init(layout, game, player);
             }
         }

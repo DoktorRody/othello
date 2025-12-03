@@ -233,6 +233,30 @@ public class Othello implements Game {
         return copy;
     }
 
+    public long getBoard() {
+        return board;
+    }
+
+    public long getColor() {
+        return color;
+    }
+
+    public boolean isCurrent() {
+        return current;
+    }
+
+    public void setBoard(long board) {
+        this.board = board;
+    }
+
+    public void setColor(long color) {
+        this.color = color;
+    }
+
+    public void setCurrent(boolean current) {
+        this.current = current;
+    }
+
 
     //checking methods
     //true, if all the bits are set

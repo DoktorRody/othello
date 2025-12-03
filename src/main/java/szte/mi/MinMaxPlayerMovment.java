@@ -1,9 +1,11 @@
 package szte.mi;
 
+import de.lmu.bio.ifi.GameStatus;
 import de.lmu.bio.ifi.Othello;
 import szte.mi.Move;
 import szte.mi.Player;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -37,10 +39,31 @@ public class MinMaxPlayerMovment implements Player {
         }
     }
 
+    public int minMax(Move m, int depth, boolean maximizingPlayer){
+        game.makeMove(maximizingPlayer,m.x,m.y);
+        if(depth == 0 && game.gameStatus() != GameStatus.RUNNING){
+            return evalMobil(maximizingPlayer);
+        } else {
+            List<Move> pos = game.getPossibleMoves(maximizingPlayer);
+            int[] eval = new int[pos.size()];
+            long rememberBoard = game.getBoard();
+            long rememberColor = game.getColor();
+            boolean rememberCurrent = game.isCurrent();
+
+            for(int i = 0; i < pos.size(); i++){
+                game.setBoard(rememberBoard);
+                game.setColor(rememberColor);
+                game.setCurrent(rememberCurrent);
+                eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer);
+            }
+            return Arrays.stream(eval).max().orElseThrow();
+        }
+    }
+
+
+
     //makes a score from the player Mobility
-    public int evalMobil(long move){
-        Othello lookAhead = game.copyConst();
-        lookAhead.makeMove()
-        return 0;
+    public int evalMobil(boolean enemy){
+        return Long.bitCount(game.getPossibleMovesLong(enemy));
     }
 }

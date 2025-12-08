@@ -1,7 +1,6 @@
 package de.lmu.bio.ifi;
 
 import szte.mi.Move;
-import szte.mi.RandomAi;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,10 +9,17 @@ import java.util.Random;
 
 public class Runner {
     public static void main(String[] args) {
-        RandomAi play = new RandomAi();
-        play.init(0,100,new Random());
+        List<Move> m = new ArrayList<>();
+        m.add(new Move(2, 3));
+        m.add(new Move(4, 1));
+        m.add(new Move(1, 5));
+        m.add(new Move(2, 4));
+        m.add(new Move(2, 5));
 
-        System.out.println((Othello.toArrayList(0)).isEmpty());
+        Othello.printMoves(m);
+        System.out.println();
+        Othello.printMoves(m);
+
 
 
 //        Othello o = new Othello();

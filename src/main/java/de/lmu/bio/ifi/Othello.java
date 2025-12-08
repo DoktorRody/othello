@@ -404,11 +404,41 @@ public class Othello implements Game {
         return arr;
     }
 
+    public static List<Move> sortList(List<Move> list) {
+
+        for (int i = 0; i < list.size() - 1; i++) {
+            for (int j = 0; j < list.size() - i - 1; j++) {
+
+                Move a = list.get(j);
+                Move b = list.get(j + 1);
+
+                boolean swap = false;
+
+                // Vergleiche x
+                if (a.x > b.x) {
+                    swap = true;
+                }
+                // Wenn x gleich, vergleiche y
+                else if (a.x == b.x && a.y > b.y) {
+                    swap = true;
+                }
+
+                if (swap) {
+                    list.set(j, b);
+                    list.set(j + 1, a);
+                }
+            }
+        }
+
+        return list;
+    }
+
     public static void printMoves(List<Move> l) {
         if (l == null) {
             System.out.println("No possible moves, because its the other players turn");
             return;
         }
+        l = sortList(l);
         for (Move m : l) {
             System.out.println(m.x + " " + m.y);
         }

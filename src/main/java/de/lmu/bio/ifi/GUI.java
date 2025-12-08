@@ -1,7 +1,5 @@
 package de.lmu.bio.ifi;
 
-import de.lmu.bio.ifi.GameStatus;
-import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -11,20 +9,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
-import javafx.scene.shape.Line;
 import javafx.stage.Stage;
 
 
-import de.lmu.bio.ifi.Othello;
-import szte.mi.MinMaxPlayerMovment;
+import szte.mi.MinMaxPlayer;
 import szte.mi.Move;
 import szte.mi.Player;
-import szte.mi.RandomAi;
 
-import javax.swing.*;
 import java.util.Random;
 
 //recycles parts of the TicTacToe sample solution
@@ -33,7 +24,7 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
     int bSize = 60;
     private Label statusLabel;
     boolean player = true;
-    Player ai = new MinMaxPlayerMovment();
+    Player ai = new MinMaxPlayer();
 
     public static void main(String[] args) {
         launch(args);

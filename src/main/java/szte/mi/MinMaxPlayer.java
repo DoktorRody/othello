@@ -2,14 +2,12 @@ package szte.mi;
 
 import de.lmu.bio.ifi.GameStatus;
 import de.lmu.bio.ifi.Othello;
-import szte.mi.Move;
-import szte.mi.Player;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
-public class MinMaxPlayerMovment implements Player {
+public class MinMaxPlayer implements Player {
     boolean blackgame; //true, if we are first to play so Black
     long time;
     Random rnd;
@@ -33,6 +31,11 @@ public class MinMaxPlayerMovment implements Player {
 //        System.out.println("blackgame: " + blackgame);
 
         List<Move> pos = game.getPossibleMoves(blackgame);
+
+        System.out.println("What i think is legal:");
+        Othello.printMoves(pos);
+        System.out.println("What i think the game looks like:");
+        System.out.println(game.toString() + "\n");
 
         if(pos != null && !pos.isEmpty()) {
             int[] eval = new int[pos.size()];

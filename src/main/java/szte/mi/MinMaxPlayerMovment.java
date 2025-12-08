@@ -29,34 +29,112 @@ public class MinMaxPlayerMovment implements Player {
             game.makeMove(!blackgame,prevMove.x, prevMove.y);
         }
 
+//        System.out.println("games current beginn: " + game.isCurrent());
+//        System.out.println("blackgame: " + blackgame);
+
         List<Move> pos = game.getPossibleMoves(blackgame);
-        if(!pos.isEmpty()) {
-            Move rndMove = pos.get(rnd.nextInt(pos.size()));
-            game.makeMove(blackgame, rndMove.x, rndMove.y);
-            return rndMove;
+
+        if(pos != null && !pos.isEmpty()) {
+            int[] eval = new int[pos.size()];
+            long rememberBoard = game.getBoard();
+            long rememberColor = game.getColor();
+            boolean rememberCurrent = game.isCurrent();
+            for (int i = 0; i < pos.size(); i++){
+                eval[i]= minMax(pos.get(i),4,blackgame);
+
+                //resets
+                game.setBoard(rememberBoard);
+                game.setColor(rememberColor);
+                game.setCurrent(rememberCurrent);
+            }
+
+            // filter out the best move
+            int maxIndex = 0;
+            for (int i = 0; i < eval.length; i++) {
+                if (eval[i] > eval[maxIndex]) {
+                    maxIndex = i;
+                }
+            }
+
+            System.out.println("eval Array"+ Arrays.toString(eval));
+            System.out.println("best: "+ maxIndex);
+            game.makeMove(blackgame,pos.get(maxIndex).x,pos.get(maxIndex).y);
+            return pos.get(maxIndex);
+
+        //when there is no move
         } else {
             return null;
         }
     }
 
+    //minMax algorithm giving a score depending on the eval function
     public int minMax(Move m, int depth, boolean maximizingPlayer){
         game.makeMove(maximizingPlayer,m.x,m.y);
-        if(depth == 0 && game.gameStatus() != GameStatus.RUNNING){
-            return evalMobil(maximizingPlayer);
-        } else {
-            List<Move> pos = game.getPossibleMoves(maximizingPlayer);
-            int[] eval = new int[pos.size()];
-            long rememberBoard = game.getBoard();
-            long rememberColor = game.getColor();
-            boolean rememberCurrent = game.isCurrent();
+        if(depth <= 0 || game.gameStatus() != GameStatus.RUNNING){
 
-            for(int i = 0; i < pos.size(); i++){
-                game.setBoard(rememberBoard);
-                game.setColor(rememberColor);
-                game.setCurrent(rememberCurrent);
-                eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer);
+            //use different eval method here for different results
+            return evalMobil(!maximizingPlayer);
+        } else {
+            if(!maximizingPlayer){
+                //get the moves
+                List<Move> pos = game.getPossibleMoves(!maximizingPlayer);
+
+                //if there are no possible moves it is great
+                if(pos.isEmpty() || pos == null){
+                    return 65;
+                }
+
+                // makes reset to previous step possible
+                int[] eval = new int[pos.size()];
+                long rememberBoard = game.getBoard();
+                long rememberColor = game.getColor();
+                boolean rememberCurrent = game.isCurrent();
+
+                for(int i = 0; i < pos.size(); i++){
+
+                    //resets
+                    game.setBoard(rememberBoard);
+                    game.setColor(rememberColor);
+                    game.setCurrent(rememberCurrent);
+
+                    //recursion Step
+                    eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer);
+                }
+
+                //here max
+                return max(eval);
             }
-            return Arrays.stream(eval).max().orElseThrow();
+
+
+            else {
+                //get the moves
+                List<Move> pos = game.getPossibleMoves(!maximizingPlayer);
+
+                //if there are no possible moves
+                if(pos.isEmpty() || pos == null){
+                    return -65;
+                }
+
+                // makes reset to previous step possible
+                int[] eval = new int[pos.size()];
+                long rememberBoard = game.getBoard();
+                long rememberColor = game.getColor();
+                boolean rememberCurrent = game.isCurrent();
+
+                for(int i = 0; i < pos.size(); i++){
+
+                    //resets
+                    game.setBoard(rememberBoard);
+                    game.setColor(rememberColor);
+                    game.setCurrent(rememberCurrent);
+
+                    //recursion Step
+                    eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer);
+                }
+
+                //here min
+                return min(eval);
+            }
         }
     }
 
@@ -64,6 +142,26 @@ public class MinMaxPlayerMovment implements Player {
 
     //makes a score from the player Mobility
     public int evalMobil(boolean enemy){
-        return Long.bitCount(game.getPossibleMovesLong(enemy));
+        return -(Long.bitCount(game.getPossibleMovesLong(enemy)));
+    }
+
+    public static int max(int[] arr) {
+        int m = arr[0];
+        for (int i = 1; i < arr.length; i++) {
+            if (arr[i] > m) {
+                m = arr[i];
+            }
+        }
+        return m;
+    }
+
+    public static int min(int[] arr) {
+        int m = arr[0];
+        for (int i = 1; i < arr.length; i++) {
+            if (arr[i] < m) {
+                m = arr[i];
+            }
+        }
+        return m;
     }
 }

@@ -19,6 +19,7 @@ import javafx.stage.Stage;
 
 
 import de.lmu.bio.ifi.Othello;
+import szte.mi.MinMaxPlayerMovment;
 import szte.mi.Move;
 import szte.mi.Player;
 import szte.mi.RandomAi;
@@ -32,7 +33,7 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
     int bSize = 60;
     private Label statusLabel;
     boolean player = true;
-    Player ai = new RandomAi();
+    Player ai = new MinMaxPlayerMovment();
 
     public static void main(String[] args) {
         launch(args);
@@ -149,17 +150,45 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
                 //remove ActionListener after it was clicked once -> further clicks have no effect
                 this.setOnAction(null);
                 player = !player;
+                System.out.println("Players Turn");
+                System.out.println(game.toString());
+
 
                 //ai move
                 Move aiM = ai.nextMove(m,50000,50000);
+                System.out.println();
+
                 if(aiM != null && game.makeMove(game.current, aiM.x, aiM.y)) {
                     player = !player;
                     statusLabel.setText("Status: " + game.gameStatus());
+                    System.out.println("Ais Turn");
+                    System.out.println(game.toString());
                 }
                 else {
-                    System.out.println("no moves");
+                    System.out.println("no ai moves");
+                    player = !player;
                 }
                 init(layout, game, player);
+
+
+                //if human has no moves left repeat Ais moves
+                while (game.getPossibleMovesLong(player) == 0){
+                    System.out.println("hier");
+                    player = !player;
+                    System.out.println("no human moves");
+
+                    if(aiM != null && game.makeMove(game.current, aiM.x, aiM.y)) {
+                        player = !player;
+                        statusLabel.setText("Status: " + game.gameStatus());
+                        System.out.println("Ais Turn");
+                        System.out.println(game.toString());
+                    }
+                    else {
+                        System.out.println("NO MOVES LEFT");
+                        statusLabel.setText("Status: DRAW");
+                    }
+                    init(layout, game, player);
+                }
             }
         }
     }

@@ -83,7 +83,7 @@ public class MinMaxPlayer implements Player {
                 List<Move> pos = game.getPossibleMoves(!maximizingPlayer);
 
                 //if there are no possible moves it is great
-                if(pos.isEmpty() || pos == null){
+                if(pos == null || pos.isEmpty()){
                     return 65;
                 }
 
@@ -114,7 +114,7 @@ public class MinMaxPlayer implements Player {
                 List<Move> pos = game.getPossibleMoves(!maximizingPlayer);
 
                 //if there are no possible moves
-                if(pos.isEmpty() || pos == null){
+                if(pos == null || pos.isEmpty()){
                     return -65;
                 }
 

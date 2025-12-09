@@ -9,22 +9,20 @@ import java.util.Random;
 
 public class Runner {
     public static void main(String[] args) {
-        List<Move> m = new ArrayList<>();
-        m.add(new Move(2, 3));
-        m.add(new Move(4, 1));
-        m.add(new Move(1, 5));
-        m.add(new Move(2, 4));
-        m.add(new Move(2, 5));
+        Othello o = new Othello();
+        System.out.println(o.toString());
+        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
 
-        Othello.printMoves(m);
-        System.out.println();
-        Othello.printMoves(m);
+        o.makeMove(Othello.BLACK,2,3);
+        o.makeMove(Othello.WHITE,2,2);
+        o.makeMove(Othello.BLACK,5,4);
+        o.makeMove(Othello.WHITE,1,3);
+        o.makeMove(Othello.BLACK,0,3);
+        o.makeMove(Othello.WHITE,0,4);
+        o.makeMove(Othello.BLACK,1,1);
+        o.makeMove(Othello.WHITE,0,2);
+        o.makeMove(Othello.BLACK,5,3);
 
-
-
-//        Othello o = new Othello();
-//        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
 
 
 //        o.makeMove(Othello.BLACK,5,4);

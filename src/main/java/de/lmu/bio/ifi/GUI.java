@@ -16,6 +16,7 @@ import szte.mi.MinMaxPlayer;
 import szte.mi.Move;
 import szte.mi.Player;
 
+
 import java.util.Random;
 
 //recycles parts of the TicTacToe sample solution

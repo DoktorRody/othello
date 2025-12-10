@@ -12,8 +12,8 @@ public class MinMaxPlayer implements Player {
     long time;
     Random rnd;
     Othello game;
-    int cornerScore = 50;
-    int nearScore = -50;
+    int cornerScore = 50 * 64;
+    int nearScore = -50 * 64;
 
     @Override
     public void init(int order, long t, Random rnd) {
@@ -30,15 +30,15 @@ public class MinMaxPlayer implements Player {
             game.setCurrent(blackgame);
         }
 
-//        System.out.println("games current beginn: " + game.isCurrent());
-//        System.out.println("blackgame: " + blackgame);
+        System.out.println("games current beginn: " + game.isCurrent());
+        System.out.println("blackgame: " + blackgame);
 
         List<Move> pos = game.getPossibleMoves(blackgame);
 
-        System.out.println("What i think is legal:");
-        Othello.printMoves(pos);
-        System.out.println("What i think the game looks like:");
-        System.out.println(game.toString() + "\n");
+//        System.out.println("What i think is legal:");
+//        Othello.printMoves(pos);
+//        System.out.println("What i think the game looks like:");
+//        System.out.println(game.toString() + "\n");
 
         if(pos != null && !pos.isEmpty()) {
             int[] eval = new int[pos.size()];
@@ -61,16 +61,13 @@ public class MinMaxPlayer implements Player {
                     score = nearScore;
                 }
 
-                eval[i]= minMax(pos.get(i),5,blackgame) + score;
+                eval[i]= minMax(pos.get(i),4,blackgame) + score;
 
                 //resets
                 game.setBoard(rememberBoard);
                 game.setColor(rememberColor);
                 game.setCurrent(rememberCurrent);
             }
-
-            System.out.println("What i think the game looks like after minmax:");
-            System.out.println(game.toString() + "\n");
 
             // filter out the best move
             int maxIndex = 0;
@@ -106,7 +103,7 @@ public class MinMaxPlayer implements Player {
 
                 //if there are no possible moves it is great
                 if(pos == null || pos.isEmpty()){
-                    return 25;
+                    return 25 * 64;
                 }
 
                 // makes reset to previous step possible
@@ -197,7 +194,15 @@ public class MinMaxPlayer implements Player {
 
     //makes a score from the player Mobility
     public int evalMobil(boolean enemy){
-        return -(Long.bitCount(game.getPossibleMovesLong(enemy))) - Long.bitCount(game.getWhite());
+        int moveCount = Long.bitCount(game.getBoard());
+        int numberscore = 0;
+        if(!enemy){
+            numberscore = moveCount * Long.bitCount(game.getWhite());
+        }else{
+            numberscore = moveCount * Long.bitCount(game.getColor());
+        }
+
+        return   (64 - moveCount) * (-Long.bitCount(game.getPossibleMovesLong(enemy))) - numberscore;
     }
 
     public static int max(int[] arr) {

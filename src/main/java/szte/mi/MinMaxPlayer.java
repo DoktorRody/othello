@@ -83,80 +83,61 @@ public class MinMaxPlayer implements Player {
 
     //minMax algorithm giving a score depending on the eval function
     public int minMax(Move m, int depth, boolean maximizingPlayer, int alpha, int beta){
-        // ✨ SAVE state before making the move
+        game.makeMove(maximizingPlayer, m.x, m.y);
+
+        if(depth <= 0 || game.gameStatus() != GameStatus.RUNNING){
+            return evalMobil(maximizingPlayer);  // Evaluate from current player's perspective
+        }
+
+        List<Move> pos = game.getPossibleMoves(!maximizingPlayer);  // Opponent's moves
+
+        if(pos == null || pos.isEmpty()){
+            return maximizingPlayer ? 25 * 64 : -25 * 64;  // Symmetric terminal values
+        }
+
         long rememberBoard = game.getBoard();
         long rememberColor = game.getColor();
         boolean rememberCurrent = game.isCurrent();
 
-        game.makeMove(maximizingPlayer, m.x, m.y);
-
-        if(depth <= 0 || game.gameStatus() != GameStatus.RUNNING){
-            int result = evalMobil(maximizingPlayer);
-            // ✨ RESTORE before returning
-            game.setBoard(rememberBoard);
-            game.setColor(rememberColor);
-            game.setCurrent(rememberCurrent);
-            return result;
-        }
-
-        List<Move> pos = game.getPossibleMoves(!maximizingPlayer);
-
-        if(pos == null || pos.isEmpty()){
-            int result = maximizingPlayer ? 25 * 64 : -25 * 64;
-            // ✨ RESTORE before returning
-            game.setBoard(rememberBoard);
-            game.setColor(rememberColor);
-            game.setCurrent(rememberCurrent);
-            return result;
-        }
-
-        // Note: Remove the state saving here since we already saved at the top
-        // long rememberBoard = game.getBoard(); ← DELETE THIS
-        // long rememberColor = game.getColor(); ← DELETE THIS
-        // boolean rememberCurrent = game.isCurrent(); ← DELETE THIS
-
-        if(maximizingPlayer){
+        if(maximizingPlayer) {
             int maxEval = Integer.MIN_VALUE;
-            for(Move move : pos){
+
+
+            for (Move move : pos) {
                 game.setBoard(rememberBoard);
                 game.setColor(rememberColor);
                 game.setCurrent(rememberCurrent);
-                // Need to re-apply the current move since we're resetting to the state BEFORE it
-                game.makeMove(maximizingPlayer, m.x, m.y);
 
-                int score = calculatePositionScore(move);
-                int eval = minMax(move, depth-1, false, alpha, beta) - score;
-                maxEval = Math.max(maxEval, eval);
-                alpha = Math.max(alpha, eval);
+                int score = calculatePositionScore(move);  // Extract to method
 
-                if(beta <= alpha) break;
+                int eval = minMax(move,depth-1,false,alpha,beta) - score;
+
+                maxEval = Math.max(maxEval,eval);
+                alpha = Math.max(alpha,eval);
+
+                if(beta <= alpha)
+                    break;
             }
-            // ✨ RESTORE before returning
-            game.setBoard(rememberBoard);
-            game.setColor(rememberColor);
-            game.setCurrent(rememberCurrent);
-            return maxEval;
 
+            return maxEval;
         } else {
             int minEval = Integer.MAX_VALUE;
-            for(Move move : pos){
+
+            for (Move move : pos) {
                 game.setBoard(rememberBoard);
                 game.setColor(rememberColor);
                 game.setCurrent(rememberCurrent);
-                // Need to re-apply the current move since we're resetting to the state BEFORE it
-                game.makeMove(maximizingPlayer, m.x, m.y);
 
-                int score = calculatePositionScore(move);
-                int eval = minMax(move, depth-1, true, alpha, beta) + score;
-                minEval = Math.min(minEval, eval);
-                beta = Math.min(beta, eval);
+                int score = calculatePositionScore(move);  // Extract to method
 
-                if(beta <= alpha) break;
+                int eval = minMax(move,depth-1,true,alpha,beta) + score;
+
+                minEval = Math.min(minEval,eval);
+                beta = Math.min(beta,eval);
+
+                if(beta <= alpha)
+                    break;
             }
-            // ✨ RESTORE before returning
-            game.setBoard(rememberBoard);
-            game.setColor(rememberColor);
-            game.setCurrent(rememberCurrent);
             return minEval;
         }
     }

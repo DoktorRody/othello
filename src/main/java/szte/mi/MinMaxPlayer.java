@@ -12,6 +12,8 @@ public class MinMaxPlayer implements Player {
     long time;
     Random rnd;
     Othello game;
+    int cornerScore = 50;
+    int nearScore = -50;
 
     @Override
     public void init(int order, long t, Random rnd) {
@@ -43,7 +45,22 @@ public class MinMaxPlayer implements Player {
             long rememberColor = game.getColor();
             boolean rememberCurrent = game.isCurrent();
             for (int i = 0; i < pos.size(); i++){
-                eval[i]= minMax(pos.get(i),4,blackgame);
+                //benefit for corners punishment for adjacent
+                int score = 0;
+                if(pos.get(i).x == 0 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 7
+                        || pos.get(i).x == 7 && pos.get(i).y == 0 || pos.get(i).x == 7 && pos.get(i).y == 7){
+                    score = cornerScore;
+                }
+                if (pos.get(i).x == 1 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 1 ||
+                        pos.get(i).x == 1 && pos.get(i).y == 1 || pos.get(i).x == 0 && pos.get(i).y == 6 ||
+                        pos.get(i).x == 1 && pos.get(i).y == 6 ||pos.get(i).x == 1 && pos.get(i).y == 7 ||
+                        pos.get(i).x == 6 && pos.get(i).y == 0 || pos.get(i).x == 6 && pos.get(i).y == 1 ||
+                        pos.get(i).x == 7 && pos.get(i).y == 1 ||pos.get(i).x == 6 && pos.get(i).y == 7 ||
+                        pos.get(i).x == 7 && pos.get(i).y == 6 ||pos.get(i).x == 6 && pos.get(i).y == 6 ){
+                    score = nearScore;
+                }
+
+                eval[i]= minMax(pos.get(i),5,blackgame) + score;
 
                 //resets
                 game.setBoard(rememberBoard);
@@ -84,7 +101,7 @@ public class MinMaxPlayer implements Player {
 
                 //if there are no possible moves it is great
                 if(pos == null || pos.isEmpty()){
-                    return 65;
+                    return 25;
                 }
 
                 // makes reset to previous step possible
@@ -100,8 +117,23 @@ public class MinMaxPlayer implements Player {
                     game.setColor(rememberColor);
                     game.setCurrent(rememberCurrent);
 
+                    //benefit for corners punishment for adjacent
+                    int score = 0;
+                    if(pos.get(i).x == 0 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 7
+                            || pos.get(i).x == 7 && pos.get(i).y == 0 || pos.get(i).x == 7 && pos.get(i).y == 7){
+                        score = cornerScore;
+                    }
+                    if (pos.get(i).x == 1 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 1 ||
+                            pos.get(i).x == 1 && pos.get(i).y == 1 || pos.get(i).x == 0 && pos.get(i).y == 6 ||
+                            pos.get(i).x == 1 && pos.get(i).y == 6 ||pos.get(i).x == 1 && pos.get(i).y == 7 ||
+                            pos.get(i).x == 6 && pos.get(i).y == 0 || pos.get(i).x == 6 && pos.get(i).y == 1 ||
+                            pos.get(i).x == 7 && pos.get(i).y == 1 ||pos.get(i).x == 6 && pos.get(i).y == 7 ||
+                            pos.get(i).x == 7 && pos.get(i).y == 6 ||pos.get(i).x == 6 && pos.get(i).y == 6 ){
+                        score = nearScore;
+                    }
+
                     //recursion Step
-                    eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer);
+                    eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer) + score;
                 }
 
                 //here max
@@ -115,7 +147,7 @@ public class MinMaxPlayer implements Player {
 
                 //if there are no possible moves
                 if(pos == null || pos.isEmpty()){
-                    return -65;
+                    return -25;
                 }
 
                 // makes reset to previous step possible
@@ -131,8 +163,23 @@ public class MinMaxPlayer implements Player {
                     game.setColor(rememberColor);
                     game.setCurrent(rememberCurrent);
 
+                    //benefit for corners punishment for adjacent
+                    int score = 0;
+                    if(pos.get(i).x == 0 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 7
+                            || pos.get(i).x == 7 && pos.get(i).y == 0 || pos.get(i).x == 7 && pos.get(i).y == 7){
+                        score = cornerScore;
+                    }
+                    if (pos.get(i).x == 1 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 1 ||
+                            pos.get(i).x == 1 && pos.get(i).y == 1 || pos.get(i).x == 0 && pos.get(i).y == 6 ||
+                            pos.get(i).x == 1 && pos.get(i).y == 6 ||pos.get(i).x == 1 && pos.get(i).y == 7 ||
+                            pos.get(i).x == 6 && pos.get(i).y == 0 || pos.get(i).x == 6 && pos.get(i).y == 1 ||
+                            pos.get(i).x == 7 && pos.get(i).y == 1 ||pos.get(i).x == 6 && pos.get(i).y == 7 ||
+                            pos.get(i).x == 7 && pos.get(i).y == 6 ||pos.get(i).x == 6 && pos.get(i).y == 6 ){
+                        score = nearScore;
+                    }
+
                     //recursion Step
-                    eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer);
+                    eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer) - score;
                 }
 
                 //here min
@@ -145,7 +192,7 @@ public class MinMaxPlayer implements Player {
 
     //makes a score from the player Mobility
     public int evalMobil(boolean enemy){
-        return -(Long.bitCount(game.getPossibleMovesLong(enemy)));
+        return -(Long.bitCount(game.getPossibleMovesLong(enemy))) - Long.bitCount(game.getWhite());
     }
 
     public static int max(int[] arr) {

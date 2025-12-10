@@ -91,103 +91,39 @@ public class MinMaxPlayer implements Player {
 
     //minMax algorithm giving a score depending on the eval function
     public int minMax(Move m, int depth, boolean maximizingPlayer){
-        game.makeMove(maximizingPlayer,m.x,m.y);
+        game.makeMove(maximizingPlayer, m.x, m.y);
+
         if(depth <= 0 || game.gameStatus() != GameStatus.RUNNING){
+            return evalMobil(maximizingPlayer);  // Evaluate from current player's perspective
+        }
 
-            //use different eval method here for different results
-            return evalMobil(!maximizingPlayer);
-        } else {
-            if(!maximizingPlayer){
-                //get the moves
-                List<Move> pos = game.getPossibleMoves(!maximizingPlayer);
+        List<Move> pos = game.getPossibleMoves(!maximizingPlayer);  // Opponent's moves
 
-                //if there are no possible moves it is great
-                if(pos == null || pos.isEmpty()){
-                    return 25 * 64;
-                }
+        if(pos == null || pos.isEmpty()){
+            return maximizingPlayer ? 25 * 64 : -25 * 64;  // Symmetric terminal values
+        }
 
-                // makes reset to previous step possible
-                int[] eval = new int[pos.size()];
-                long rememberBoard = game.getBoard();
-                long rememberColor = game.getColor();
-                boolean rememberCurrent = game.isCurrent();
+        int[] eval = new int[pos.size()];
+        long rememberBoard = game.getBoard();
+        long rememberColor = game.getColor();
+        boolean rememberCurrent = game.isCurrent();
 
-                for(int i = 0; i < pos.size(); i++){
+        for(int i = 0; i < pos.size(); i++){
+            game.setBoard(rememberBoard);
+            game.setColor(rememberColor);
+            game.setCurrent(rememberCurrent);
 
-                    //resets
-                    game.setBoard(rememberBoard);
-                    game.setColor(rememberColor);
-                    game.setCurrent(rememberCurrent);
+            int score = calculatePositionScore(pos.get(i));  // Extract to method
 
-                    //benefit for corners punishment for adjacent
-                    int score = 0;
-                    if(pos.get(i).x == 0 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 7
-                            || pos.get(i).x == 7 && pos.get(i).y == 0 || pos.get(i).x == 7 && pos.get(i).y == 7){
-                        score = cornerScore;
-                    }
-                    if (pos.get(i).x == 1 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 1 ||
-                            pos.get(i).x == 1 && pos.get(i).y == 1 || pos.get(i).x == 0 && pos.get(i).y == 6 ||
-                            pos.get(i).x == 1 && pos.get(i).y == 6 ||pos.get(i).x == 1 && pos.get(i).y == 7 ||
-                            pos.get(i).x == 6 && pos.get(i).y == 0 || pos.get(i).x == 6 && pos.get(i).y == 1 ||
-                            pos.get(i).x == 7 && pos.get(i).y == 1 ||pos.get(i).x == 6 && pos.get(i).y == 7 ||
-                            pos.get(i).x == 7 && pos.get(i).y == 6 ||pos.get(i).x == 6 && pos.get(i).y == 6 ){
-                        score = nearScore;
-                    }
-
-                    //recursion Step
-                    eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer) + score;
-                }
-
-                //here max
-                return max(eval);
-            }
-
-
-            else {
-                //get the moves
-                List<Move> pos = game.getPossibleMoves(!maximizingPlayer);
-
-                //if there are no possible moves
-                if(pos == null || pos.isEmpty()){
-                    return -25;
-                }
-
-                // makes reset to previous step possible
-                int[] eval = new int[pos.size()];
-                long rememberBoard = game.getBoard();
-                long rememberColor = game.getColor();
-                boolean rememberCurrent = game.isCurrent();
-
-                for(int i = 0; i < pos.size(); i++){
-
-                    //resets
-                    game.setBoard(rememberBoard);
-                    game.setColor(rememberColor);
-                    game.setCurrent(rememberCurrent);
-
-                    //benefit for corners punishment for adjacent
-                    int score = 0;
-                    if(pos.get(i).x == 0 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 7
-                            || pos.get(i).x == 7 && pos.get(i).y == 0 || pos.get(i).x == 7 && pos.get(i).y == 7){
-                        score = cornerScore;
-                    }
-                    if (pos.get(i).x == 1 && pos.get(i).y == 0 || pos.get(i).x == 0 && pos.get(i).y == 1 ||
-                            pos.get(i).x == 1 && pos.get(i).y == 1 || pos.get(i).x == 0 && pos.get(i).y == 6 ||
-                            pos.get(i).x == 1 && pos.get(i).y == 6 ||pos.get(i).x == 1 && pos.get(i).y == 7 ||
-                            pos.get(i).x == 6 && pos.get(i).y == 0 || pos.get(i).x == 6 && pos.get(i).y == 1 ||
-                            pos.get(i).x == 7 && pos.get(i).y == 1 ||pos.get(i).x == 6 && pos.get(i).y == 7 ||
-                            pos.get(i).x == 7 && pos.get(i).y == 6 ||pos.get(i).x == 6 && pos.get(i).y == 6 ){
-                        score = nearScore;
-                    }
-
-                    //recursion Step
-                    eval[i]= minMax(pos.get(i),depth-1,!maximizingPlayer) - score;
-                }
-
-                //here min
-                return min(eval);
+            // Apply score consistently from maximizing player's perspective
+            if(maximizingPlayer){
+                eval[i] = minMax(pos.get(i), depth-1, !maximizingPlayer) - score;
+            } else {
+                eval[i] = minMax(pos.get(i), depth-1, !maximizingPlayer) + score;
             }
         }
+
+        return maximizingPlayer ? max(eval) : min(eval);  // Correct max/min
     }
 
 
@@ -203,6 +139,36 @@ public class MinMaxPlayer implements Player {
         }
 
         return   (64 - moveCount) * (-Long.bitCount(game.getPossibleMovesLong(enemy))) - numberscore;
+    }
+
+    private int calculatePositionScore(Move move) {
+        int score = 0;
+
+        // Corners (good positions)
+        if ((move.x == 0 && move.y == 0) ||
+                (move.x == 0 && move.y == 7) ||
+                (move.x == 7 && move.y == 0) ||
+                (move.x == 7 && move.y == 7)) {
+            score = cornerScore;
+        }
+
+        // Adjacent to corners (bad positions - X-squares and C-squares)
+        if ((move.x == 1 && move.y == 0) ||
+                (move.x == 0 && move.y == 1) ||
+                (move.x == 1 && move.y == 1) ||
+                (move.x == 0 && move.y == 6) ||
+                (move.x == 1 && move.y == 6) ||
+                (move.x == 1 && move.y == 7) ||
+                (move.x == 6 && move.y == 0) ||
+                (move.x == 6 && move.y == 1) ||
+                (move.x == 7 && move.y == 1) ||
+                (move.x == 6 && move.y == 7) ||
+                (move.x == 7 && move.y == 6) ||
+                (move.x == 6 && move.y == 6)) {
+            score = nearScore;
+        }
+
+        return score;
     }
 
     public static int max(int[] arr) {

@@ -12,47 +12,53 @@ public class Runner {
     public static void main(String[] args) {
         Othello o = new Othello();
 
-        o.addAPoint(Othello.BLACK,1,2);
+        o.addAPoint(Othello.BLACK,6,2);
+        o.addAPoint(Othello.BLACK,7,2);
 
-        o.addAPoint(Othello.BLACK,2,1);
-        o.addAPoint(Othello.BLACK,2,2);
-        o.addAPoint(Othello.BLACK,2,3);
+        o.addAPoint(Othello.WHITE,1,3);
+        o.addAPoint(Othello.WHITE,2,3);
+        o.addAPoint(Othello.WHITE,3,3);
+        o.addAPoint(Othello.WHITE,4,3);
+        o.addAPoint(Othello.WHITE,5,3);
+        o.addAPoint(Othello.BLACK,6,3);
+        o.addAPoint(Othello.BLACK,7,3);
 
-        o.addAPoint(Othello.BLACK,3,0);
-        o.addAPoint(Othello.BLACK,3,2);
-        o.addAPoint(Othello.BLACK,3,3);
-        o.addAPoint(Othello.BLACK,3,4);
-        o.addAPoint(Othello.WHITE,3,7);
-
-        o.addAPoint(Othello.BLACK,4,0);
-        o.addAPoint(Othello.BLACK,4,1);
-        o.addAPoint(Othello.BLACK,4,2);
-        o.addAPoint(Othello.BLACK,4,3);
-        o.addAPoint(Othello.BLACK,4,4);
-        o.addAPoint(Othello.WHITE,4,6);
-
-        o.addAPoint(Othello.BLACK,5,0);
-        o.addAPoint(Othello.BLACK,5,1);
-        o.addAPoint(Othello.BLACK,5,2);
-        o.addAPoint(Othello.BLACK,5,3);
-        o.addAPoint(Othello.BLACK,5,4);
-        o.addAPoint(Othello.WHITE,5,5);
-
-        o.addAPoint(Othello.BLACK,6,0);
+        o.addAPoint(Othello.WHITE,1,4);
+        o.addAPoint(Othello.WHITE,2,4);
+        o.addAPoint(Othello.WHITE,3,4);
+        o.addAPoint(Othello.WHITE,4,4);
+        o.addAPoint(Othello.WHITE,5,4);
         o.addAPoint(Othello.WHITE,6,4);
+        o.addAPoint(Othello.BLACK,7,4);
 
-        o.addAPoint(Othello.BLACK,7,0);
-        o.addAPoint(Othello.WHITE,7,3);
-        o.addAPoint(Othello.WHITE,7,4);
-        o.addAPoint(Othello.WHITE,7,5);
-        o.addAPoint(Othello.WHITE,7,6);
+        o.addAPoint(Othello.BLACK,0,5);
+        o.addAPoint(Othello.WHITE,1,5);
+        o.addAPoint(Othello.BLACK,2,5);
+        o.addAPoint(Othello.BLACK,3,5);
+        o.addAPoint(Othello.BLACK,4,5);
+        o.addAPoint(Othello.BLACK,5,5);
+        o.addAPoint(Othello.BLACK,6,5);
+        o.addAPoint(Othello.BLACK,7,5);
+
+        o.addAPoint(Othello.WHITE,0,6);
+        o.addAPoint(Othello.BLACK,2,6);
+        o.addAPoint(Othello.BLACK,3,6);
+        o.addAPoint(Othello.WHITE,4,6);
+        o.addAPoint(Othello.WHITE,5,6);
 
 
-        o.setCurrent(Othello.BLACK);
+        o.addAPoint(Othello.BLACK,2,7);
+        o.addAPoint(Othello.BLACK,3,7);
+        o.addAPoint(Othello.BLACK,4,7);
+        o.addAPoint(Othello.BLACK,5,7);
+        o.addAPoint(Othello.BLACK,6,7);
+        o.addAPoint(Othello.BLACK,7,7);
+
+        o.setCurrent(Othello.WHITE);
         System.out.println(o.toString());
-        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
+        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
 
-//        Othello.printBool(Othello.toBooleanArray(o.leftMoves(o.getWhite(), o.board, 1,o.setCol(0, 7, 0, 7))));
+//        Othello.printBool(Othello.toBooleanArray(o.rightMoves(o.getBoard(), o.board, 1,o.setCol(0, 0, 0, 7))));
 
 //        o.makeMove(Othello.BLACK,5,4);
 //        System.out.println(o.toString());

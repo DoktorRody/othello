@@ -83,7 +83,6 @@ public class MinMaxPlayer implements Player {
     public int minMax(Move m, int depth, boolean maximizingPlayer, int alpha, int beta){
         game.makeMove(maximizingPlayer, m.x, m.y);
 
-        // ← MOVE THIS OUTSIDE the base case - calculate for EVERY move
         int positionScore = calculatePositionScore(m);
 
         if(depth <= 0 || game.gameStatus() != GameStatus.RUNNING){
@@ -113,7 +112,6 @@ public class MinMaxPlayer implements Player {
 
                 int eval = minMax(move, depth-1, false, alpha, beta);
 
-                // ← ADD: Subtract position bonus from the recursive result
                 eval -= positionScore;
 
                 maxEval = Math.max(maxEval, eval);
@@ -134,7 +132,7 @@ public class MinMaxPlayer implements Player {
 
                 int eval = minMax(move, depth-1, true, alpha, beta);
 
-                // ← ADD: Add position penalty to the recursive result
+                //Add position penalty to the recursive result
                 eval += positionScore;
 
                 minEval = Math.min(minEval, eval);

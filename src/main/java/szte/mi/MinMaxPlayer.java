@@ -27,6 +27,7 @@ public class MinMaxPlayer implements Player {
     public Move nextMove(Move prevMove, long tOpponent, long t) {
         if(prevMove != null){
             game.makeMove(!blackgame,prevMove.x, prevMove.y);
+            game.setCurrent(blackgame);
         }
 
 //        System.out.println("games current beginn: " + game.isCurrent());
@@ -68,6 +69,9 @@ public class MinMaxPlayer implements Player {
                 game.setCurrent(rememberCurrent);
             }
 
+            System.out.println("What i think the game looks like after minmax:");
+            System.out.println(game.toString() + "\n");
+
             // filter out the best move
             int maxIndex = 0;
             for (int i = 0; i < eval.length; i++) {
@@ -83,6 +87,7 @@ public class MinMaxPlayer implements Player {
 
         //when there is no move
         } else {
+            game.setCurrent(!game.isCurrent());
             return null;
         }
     }

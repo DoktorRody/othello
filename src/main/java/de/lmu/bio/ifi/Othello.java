@@ -131,15 +131,15 @@ public class Othello implements Game {
 
 
         //check all direktions
-        result |= searchLeft(rightMoves(enemy, board, 1, setCol(0, 0, 0, 7)), enemy, player, 1, setCol(0, 7, 0, 7));
+        result |= searchLeft(rightMoves(enemy, board, 1, setCol(0, 0, 0, 7)), enemy, player, 1, setCol(0, 0, 0, 7));
         result |= searchLeft(rightMoves(enemy, board, 8, 0), enemy, player, 8, 0);
-        result |= searchLeft(rightMoves(enemy, board, 7, setCol(0, 7, 0, 7)), enemy, player, 7, setCol(0, 0, 0, 7));
-        result |= searchLeft(rightMoves(enemy, board, 9, setCol(0, 0, 0, 7)), enemy, player, 9, setCol(0, 7, 0, 7));
+        result |= searchLeft(rightMoves(enemy, board, 7, setCol(0, 7, 0, 7)), enemy, player, 7, setCol(0, 7, 0, 7));
+        result |= searchLeft(rightMoves(enemy, board, 9, setCol(0, 0, 0, 7)), enemy, player, 9, setCol(0, 0, 0, 7));
 
-        result |= searchRight(leftMoves(enemy, board, 1, setCol(0, 7, 0, 7)), enemy, player, 1, setCol(0, 0, 0, 7));
+        result |= searchRight(leftMoves(enemy, board, 1, setCol(0, 7, 0, 7)), enemy, player, 1, setCol(0, 7, 0, 7));
         result |= searchRight(leftMoves(enemy, board, 8, 0), enemy, player, 8, 0);
-        result |= searchRight(leftMoves(enemy, board, 7, setCol(0, 0, 0, 7)), enemy, player, 7, setCol(0, 7, 0, 7));
-        result |= searchRight(leftMoves(enemy, board, 9, setCol(0, 7, 0, 7)), enemy, player, 9, setCol(0, 0, 0, 7));
+        result |= searchRight(leftMoves(enemy, board, 7, setCol(0, 0, 0, 7)), enemy, player, 7, setCol(0, 0, 0, 7));
+        result |= searchRight(leftMoves(enemy, board, 9, setCol(0, 7, 0, 7)), enemy, player, 9, setCol(0, 7, 0, 7));
 
         return result;
     }

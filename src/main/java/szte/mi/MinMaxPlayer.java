@@ -11,7 +11,7 @@ public class MinMaxPlayer implements Player {
     boolean blackgame; //true, if we are first to play so Black
     long time;
     Random rnd;
-    Othello game;
+    public Othello game;
     int cornerScore = 50 * 64;
     int nearScore = -50 * 64;
 
@@ -51,9 +51,7 @@ public class MinMaxPlayer implements Player {
                 game.setColor(rememberColor);
                 game.setCurrent(rememberCurrent);
 
-                //benefit for corners punishment for adjacent
-                int score = calculatePositionScore(pos.get(i));
-                eval[i]= minMax(pos.get(i),6,blackgame,Integer.MIN_VALUE,Integer.MAX_VALUE) + score;
+                eval[i]= minMax(pos.get(i),6,blackgame,Integer.MIN_VALUE,Integer.MAX_VALUE);
             }
 
             // filter out the best move
@@ -85,14 +83,20 @@ public class MinMaxPlayer implements Player {
     public int minMax(Move m, int depth, boolean maximizingPlayer, int alpha, int beta){
         game.makeMove(maximizingPlayer, m.x, m.y);
 
+        // ← MOVE THIS OUTSIDE the base case - calculate for EVERY move
+        int positionScore = calculatePositionScore(m);
+
         if(depth <= 0 || game.gameStatus() != GameStatus.RUNNING){
-            return evalMobil(maximizingPlayer);  // Evaluate from current player's perspective
+            int mobilityScore = evalMobil(maximizingPlayer);
+
+            // Apply position penalty/bonus
+            return maximizingPlayer ? mobilityScore - positionScore : mobilityScore + positionScore;
         }
 
-        List<Move> pos = game.getPossibleMoves(!maximizingPlayer);  // Opponent's moves
+        List<Move> pos = game.getPossibleMoves(!maximizingPlayer);
 
         if(pos == null || pos.isEmpty()){
-            return maximizingPlayer ? 25 * 64 : -25 * 64;  // Symmetric terminal values
+            return maximizingPlayer ? 25 * 64 : -25 * 64;
         }
 
         long rememberBoard = game.getBoard();
@@ -102,18 +106,18 @@ public class MinMaxPlayer implements Player {
         if(maximizingPlayer) {
             int maxEval = Integer.MIN_VALUE;
 
-
             for (Move move : pos) {
                 game.setBoard(rememberBoard);
                 game.setColor(rememberColor);
                 game.setCurrent(rememberCurrent);
 
-                int score = calculatePositionScore(move);  // Extract to method
+                int eval = minMax(move, depth-1, false, alpha, beta);
 
-                int eval = minMax(move,depth-1,false,alpha,beta) - score;
+                // ← ADD: Subtract position bonus from the recursive result
+                eval -= positionScore;
 
-                maxEval = Math.max(maxEval,eval);
-                alpha = Math.max(alpha,eval);
+                maxEval = Math.max(maxEval, eval);
+                alpha = Math.max(alpha, eval);
 
                 if(beta <= alpha)
                     break;
@@ -128,12 +132,13 @@ public class MinMaxPlayer implements Player {
                 game.setColor(rememberColor);
                 game.setCurrent(rememberCurrent);
 
-                int score = calculatePositionScore(move);  // Extract to method
+                int eval = minMax(move, depth-1, true, alpha, beta);
 
-                int eval = minMax(move,depth-1,true,alpha,beta) + score;
+                // ← ADD: Add position penalty to the recursive result
+                eval += positionScore;
 
-                minEval = Math.min(minEval,eval);
-                beta = Math.min(beta,eval);
+                minEval = Math.min(minEval, eval);
+                beta = Math.min(beta, eval);
 
                 if(beta <= alpha)
                     break;

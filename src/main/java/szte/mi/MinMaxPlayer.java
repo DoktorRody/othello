@@ -136,8 +136,8 @@ public class MinMaxPlayer implements Player {
         }else{
             numberscore = moveCount * Long.bitCount(f.getColor());
         }
-//(64 - moveCount) * (-Long.bitCount(f.getPossibleMovesLong(enemy)))
-        return     - numberscore;
+//  - numberscore (64 - moveCount) *
+        return      (-Long.bitCount(f.getPossibleMovesLong(enemy)));
     }
 
     private int calculatePositionScore(Move move) {

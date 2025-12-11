@@ -148,15 +148,15 @@ public class Othello implements Game {
     public long flip(long move, long player, long enemy) {
         long result = 0L;
 
-        result |= propagationLeft(move, enemy, player, 1, setCol(0, 7, 0, 7));
-        result |= propagationLeft(move, enemy, player, 8, 0);
-        result |= propagationLeft(move, enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
-        result |= propagationLeft(move, enemy, player, 9, setCol(0, 0, 0, 7) & setRow(0, 0, 7, 0));
+        result |= propagationLeft(move, enemy, player, 1, setCol(0, 0, 0, 7),setCol(0, 0, 0, 7));
+        result |= propagationLeft(move, enemy, player, 8, 0,0);
+        result |= propagationLeft(move, enemy, player, 7, setCol(0, 7, 0, 7),setCol(0, 7, 0, 7));
+        result |= propagationLeft(move, enemy, player, 9, setCol(0, 0, 0, 7),setCol(0, 0, 0, 7));
 
-        result |= propagationRight(move, enemy, player, 1, setCol(0, 0, 0, 7));
-        result |= propagationRight(move, enemy, player, 8, 0);
-        result |= propagationRight(move, enemy, player, 7, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 7));
-        result |= propagationRight(move, enemy, player, 9, setCol(0, 7, 0, 7) & setRow(0, 0, 7, 0));
+        result |= propagationRight(move, enemy, player, 1, setCol(0, 7, 0, 7),setCol(0, 7, 0, 7));
+        result |= propagationRight(move, enemy, player, 8, 0,0);
+        result |= propagationRight(move, enemy, player, 7, setCol(0, 0, 0, 7),setCol(0, 0, 0, 7));
+        result |= propagationRight(move, enemy, player, 9, setCol(0, 7, 0, 7),setCol(0, 7, 0, 7));
         return result;
     }
 
@@ -292,7 +292,7 @@ public class Othello implements Game {
         return opposite;
     }
 
-    //1 is for left, 8 is for going down, 7 down_left, 9 down_right
+    //1 is for left, 8 is for going down, 7 down_right, 9 down_left
     public long searchLeft(long possible, long enemy, long player, long direction, long boarderMask) {
         long result = 0L;
         enemy &= ~boarderMask;
@@ -305,7 +305,7 @@ public class Othello implements Game {
         return result & possible;
     }
 
-    //1 is for right, 8 is for going up, 7 up_right, 9 up_left
+    //1 is for right, 8 is for going up, 7 up_left, 9 up_right
     public long searchRight(long possible, long enemy, long player, long direction, long boarderMask) {
         long result = 0L;
         enemy &= ~boarderMask;
@@ -318,11 +318,13 @@ public class Othello implements Game {
         return result & possible;
     }
 
-    //like searchLeft, but returns the walked way,1 is for left, 8 is for going up, 7 up_left, 9 up_right
-    public long propagationLeft(long possible, long enemy, long player, long direction, long boarderMask) {
+    //like searchLeft, but returns the walked way,1 is for left, 8 is for going up, 7 up_right, 9 up_left
+    public long propagationLeft(long possible, long enemy, long player, long direction, long boarderMask, long posMask) {
         long result = 0L;
+        possible &= ~posMask;
         enemy &= ~boarderMask;
         possible >>>= direction;
+
         for (int i = 0; i < 6; i++) {
             possible &= enemy;
             result |= possible;
@@ -332,10 +334,12 @@ public class Othello implements Game {
     }
 
     //like searchRight, but returns the walked way, 1 is for right, 8 is for going down, 7 down_left, 9 down_right
-    public long propagationRight(long possible, long enemy, long player, long direction, long boarderMask) {
+    public long propagationRight(long possible, long enemy, long player, long direction, long boarderMask, long posMask) {
         long result = 0L;
+        possible &= ~posMask;
         enemy &= ~boarderMask;
         possible <<= direction;
+
         for (int i = 0; i < 6; i++) {
             possible &= enemy;
             result |= possible;

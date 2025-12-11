@@ -10,90 +10,71 @@ import java.util.Random;
 
 public class Runner {
     public static void main(String[] args) {
-        MinMaxPlayer max = new MinMaxPlayer();
-        max.init(1,500,new Random());
+        Othello o = new Othello();
 
-        max.nextMove(new Move(5,4),0,0);
+        System.out.println(o.makeMove(Othello.BLACK,2,3));
+        System.out.println(o.makeMove(Othello.WHITE,2,4));
+        System.out.println(o.makeMove(Othello.BLACK,1,5));
+        System.out.println(o.makeMove(Othello.WHITE,1,4));
+        System.out.println(o.makeMove(Othello.BLACK,5,5));
+        System.out.println(o.makeMove(Othello.WHITE,1,2));
+        System.out.println(o.makeMove(Othello.BLACK,1,3));
+        System.out.println(o.makeMove(Othello.WHITE,0,2));
+        System.out.println(o.makeMove(Othello.BLACK,1,1));
+        System.out.println(o.makeMove(Othello.WHITE,0,4));
+        System.out.println(o.makeMove(Othello.BLACK,0,5));
+        System.out.println(o.makeMove(Othello.WHITE,5,4));
+        System.out.println(o.makeMove(Othello.BLACK,2,5));
+        System.out.println(o.makeMove(Othello.WHITE,4,2));
+        System.out.println(o.makeMove(Othello.BLACK,5,1));
+        System.out.println(o.makeMove(Othello.WHITE,4,1));
+        System.out.println(o.makeMove(Othello.BLACK,5,3));
+        System.out.println(o.makeMove(Othello.WHITE,6,4));
+        System.out.println(o.makeMove(Othello.BLACK,7,3));
+        System.out.println(o.makeMove(Othello.WHITE,7,4));
+        System.out.println(o.makeMove(Othello.BLACK,4,0));
+        System.out.println(o.makeMove(Othello.WHITE,7,2));
+        System.out.println(o.makeMove(Othello.BLACK,5,2));
+        System.out.println(o.makeMove(Othello.WHITE,6,2));
+        System.out.println(o.makeMove(Othello.BLACK,7,5));
+        System.out.println(o.makeMove(Othello.WHITE,7,6));
 
-        System.out.println(max.game.toString());
+        System.out.println(o.toString());
+        System.out.println(o.makeMove(Othello.BLACK,0,3));
+        System.out.println(o.toString());
 
 
-//        Othello o = new Othello();
-//
-//        o.addAPoint(Othello.BLACK,6,2);
-//        o.addAPoint(Othello.BLACK,7,2);
-//
-//        o.addAPoint(Othello.WHITE,1,3);
-//        o.addAPoint(Othello.WHITE,2,3);
-//        o.addAPoint(Othello.WHITE,3,3);
-//        o.addAPoint(Othello.WHITE,4,3);
-//        o.addAPoint(Othello.WHITE,5,3);
-//        o.addAPoint(Othello.BLACK,6,3);
-//        o.addAPoint(Othello.BLACK,7,3);
-//
-//        o.addAPoint(Othello.WHITE,1,4);
-//        o.addAPoint(Othello.WHITE,2,4);
-//        o.addAPoint(Othello.WHITE,3,4);
-//        o.addAPoint(Othello.WHITE,4,4);
-//        o.addAPoint(Othello.WHITE,5,4);
-//        o.addAPoint(Othello.WHITE,6,4);
-//        o.addAPoint(Othello.BLACK,7,4);
-//
-//        o.addAPoint(Othello.BLACK,0,5);
-//        o.addAPoint(Othello.WHITE,1,5);
-//        o.addAPoint(Othello.BLACK,2,5);
-//        o.addAPoint(Othello.BLACK,3,5);
-//        o.addAPoint(Othello.BLACK,4,5);
-//        o.addAPoint(Othello.BLACK,5,5);
-//        o.addAPoint(Othello.BLACK,6,5);
-//        o.addAPoint(Othello.BLACK,7,5);
-//
-//        o.addAPoint(Othello.WHITE,0,6);
-//        o.addAPoint(Othello.BLACK,2,6);
-//        o.addAPoint(Othello.BLACK,3,6);
-//        o.addAPoint(Othello.WHITE,4,6);
-//        o.addAPoint(Othello.WHITE,5,6);
-//
-//
-//        o.addAPoint(Othello.BLACK,2,7);
-//        o.addAPoint(Othello.BLACK,3,7);
-//        o.addAPoint(Othello.BLACK,4,7);
-//        o.addAPoint(Othello.BLACK,5,7);
-//        o.addAPoint(Othello.BLACK,6,7);
-//        o.addAPoint(Othello.BLACK,7,7);
-//
+        System.out.println(o.makeMove(Othello.WHITE,2,2));
+
+
+
+
+
+
+
+
+
+
+        //System.out.println(o.makeMove(Othello.WHITE,3,7));
+
+
+
+//        System.out.println(o.makeMove(Othello.BLACK,2,7));
+//        System.out.println(o.makeMove(Othello.WHITE,1,6));
+//        System.out.println(o.makeMove(Othello.BLACK,0,7));
+//        System.out.println(o.makeMove(Othello.WHITE,3,6));
+//        System.out.println(o.makeMove(Othello.BLACK,3,1));
+//        System.out.println(o.makeMove(Othello.WHITE,1,7));
+//        System.out.println(o.makeMove(Othello.BLACK,1,2));
+//        System.out.println(o.makeMove(Othello.WHITE,0,1));
+//        System.out.println(o.makeMove(Othello.BLACK,7,3));
+//        System.out.println(o.makeMove(Othello.WHITE,7,2));
+//        System.out.println(o.makeMove(Othello.BLACK,3,2));
+
+
+
 //        o.setCurrent(Othello.WHITE);
+//        System.out.println(o.makeMove(Othello.WHITE,5,1));
 //        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
-
-//        Othello.printBool(Othello.toBooleanArray(o.rightMoves(o.getBoard(), o.board, 1,o.setCol(0, 0, 0, 7))));
-
-//        o.makeMove(Othello.BLACK,5,4);
-//        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
-//
-//        o.makeMove(Othello.WHITE,5,3);
-//        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
-//
-//        o.makeMove(Othello.BLACK,4,2);
-//        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
-//
-//        o.makeMove(Othello.WHITE,5,5);
-//        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
-//
-//        o.makeMove(Othello.BLACK,2,4);
-//        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
-//
-//        o.makeMove(Othello.WHITE,2,3);
-//        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.BLACK));
-//
-//        o.makeMove(Othello.BLACK,1,2);
-//        System.out.println(o.toString());
-//        Othello.printMoves(o.getPossibleMoves(Othello.WHITE));
     }
 }

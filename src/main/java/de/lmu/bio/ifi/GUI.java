@@ -164,12 +164,13 @@ public class GUI extends Application implements EventHandler<ActionEvent> {
 
 
                 //if human has no moves left repeat Ais moves
-                while (game.getPossibleMovesLong(player) == 0){
-                    System.out.println("hier");
+                while (game.getPossibleMovesLong(player) == 0 && game.gameStatus() == GameStatus.RUNNING){
                     player = !player;
                     System.out.println("no human moves");
 
-                    if(aiM != null && game.makeMove(game.current, aiM.x, aiM.y)) {
+                    Move aiMove = ai.nextMove(null ,50000,50000);
+
+                    if(aiM != null && game.makeMove(game.current, aiMove.x, aiMove.y)) {
                         player = !player;
                         statusLabel.setText("Status: " + game.gameStatus());
                         System.out.println("Ais Turn");

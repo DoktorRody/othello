@@ -12,8 +12,8 @@ public class MinMaxPlayer implements Player {
     long time;
     Random rnd;
     public Othello game;
-    int cornerScore = 45 * 64;
-    int nearScore = -50 * 64;
+    int cornerScore = -45 * 64;
+    int nearScore = 50 * 64;
 
     @Override
     public void init(int order, long t, Random rnd) {
@@ -26,26 +26,21 @@ public class MinMaxPlayer implements Player {
     @Override
     public Move nextMove(Move prevMove, long tOpponent, long t) {
         if(prevMove != null){
-            System.out.println("enemy Move: " + game.makeMove(!blackgame,prevMove.x, prevMove.y));
-            printhelp(prevMove,!blackgame);
-            game.setCurrent(blackgame);
+            game.setCurrent(!blackgame);
+            game.makeMove(!blackgame, prevMove.x, prevMove.y);
         }
-
-//        System.out.println("games current beginn: " + game.isCurrent());
-//        System.out.println("blackgame: " + blackgame);
+        game.setCurrent(blackgame);
 
         List<Move> pos = game.getPossibleMoves(blackgame);
-
-        System.out.println("What i think is legal:");
-        Othello.printMoves(pos);
-        System.out.println("What i think the game looks like:");
-        System.out.println(game.toString() + "\n");
-
         if(pos != null && !pos.isEmpty()) {
             int[] eval = new int[pos.size()];
-            for (int i = 0; i < pos.size(); i++){
 
-                eval[i]= minMax(pos.get(i),4,blackgame,Integer.MIN_VALUE,Integer.MAX_VALUE,game);
+            for (int i = 0; i < pos.size(); i++){
+                if (Long.bitCount(game.getBoard()) >= 57) {
+                    eval[i] = minMax(pos.get(i), 6, blackgame, Integer.MIN_VALUE, Integer.MAX_VALUE, game);
+                } else {
+                    eval[i] = minMax(pos.get(i), 4, blackgame, Integer.MIN_VALUE, Integer.MAX_VALUE, game);
+                }
             }
 
             // filter out the best move
@@ -55,143 +50,146 @@ public class MinMaxPlayer implements Player {
                     maxIndex = i;
                 }
             }
-
-            System.out.println("eval Array"+ Arrays.toString(eval));
-            System.out.println("best: "+ maxIndex);
-            printhelp(pos.get(maxIndex),blackgame);
-            System.out.println("my Move: " + game.makeMove(blackgame,pos.get(maxIndex).x,pos.get(maxIndex).y));
-            game.setCurrent(!blackgame);
+            game.makeMove(blackgame, pos.get(maxIndex).x, pos.get(maxIndex).y);
             return pos.get(maxIndex);
 
-        //when there is no move
         } else {
-            game.setCurrent(!blackgame);
             return null;
         }
     }
 
-    //minMax algorithm giving a score depending on the eval function
-    public int minMax(Move m, int depth, boolean maximizingPlayer, int alpha, int beta, Othello f){
+    public int minMax(Move m, int depth, boolean currentPlayer, int alpha, int beta, Othello f){
         Othello futerMove = f.copyConst();
-        futerMove.makeMove(maximizingPlayer, m.x, m.y);
-
-        int positionScore = blackgame ? calculatePositionScore(m) : -calculatePositionScore(m);
+        futerMove.makeMove(currentPlayer, m.x, m.y);
 
         if(depth <= 0 || futerMove.gameStatus() != GameStatus.RUNNING){
-            int mobilityScore = blackgame ? -evalMobil(maximizingPlayer,futerMove) : evalMobil(maximizingPlayer,futerMove);
-
-            return maximizingPlayer ? mobilityScore + positionScore : mobilityScore - positionScore;
+            return evaluate(futerMove, currentPlayer);
         }
 
-        List<Move> pos = futerMove.getPossibleMoves(!maximizingPlayer);
+        List<Move> pos = futerMove.getPossibleMoves(!currentPlayer);
 
         if(pos == null || pos.isEmpty()){
-            return maximizingPlayer ? 25 * 64 : -25 * 64;
+            return evaluate(futerMove, currentPlayer);
         }
 
-        if(maximizingPlayer) {
-            int maxEval = Integer.MIN_VALUE;
-
-            for (Move move : pos) {
-
-                int eval = minMax(move, depth-1, false, alpha, beta,futerMove);
-
-                eval += positionScore;
-
-                maxEval = Math.max(maxEval, eval);
-                alpha = Math.max(alpha, eval);
-
-                if(beta <= alpha)
-                    break;
-            }
-
-            return maxEval;
-        } else {
+        // After making currentPlayer's move, next moves are for !currentPlayer
+        if(currentPlayer == blackgame) {
+            // We just moved, opponent's turn next - MINIMIZE from our perspective
             int minEval = Integer.MAX_VALUE;
-
             for (Move move : pos) {
-
-                int eval = minMax(move, depth-1, true, alpha, beta,futerMove);
-
-                eval -= positionScore;
-
+                int eval = minMax(move, depth-1, !currentPlayer, alpha, beta, futerMove);
                 minEval = Math.min(minEval, eval);
                 beta = Math.min(beta, eval);
-
-                if(beta <= alpha)
-                    break;
+                if(beta <= alpha) break;
             }
             return minEval;
+
+        } else {
+            // Opponent just moved, our turn next - MAXIMIZE
+            int maxEval = Integer.MIN_VALUE;
+            for (Move move : pos) {
+                int eval = minMax(move, depth-1, !currentPlayer, alpha, beta, futerMove);
+                maxEval = Math.max(maxEval, eval);
+                alpha = Math.max(alpha, eval);
+                if(beta <= alpha) break;
+            }
+            return maxEval;
         }
     }
 
-
-
-    //makes a score from the player Mobility
-    public int evalMobil(boolean enemy,Othello f){
-        int moveCount = Long.bitCount(f.getBoard());
-        int numberscore = 0;
-        if(!enemy){
-            numberscore = moveCount * Long.bitCount(f.getWhite());
-        }else{
-            numberscore = moveCount * Long.bitCount(f.getColor());
-        }
-//
-        return     (64 - moveCount) * (-Long.bitCount(f.getPossibleMovesLong(enemy))) - numberscore;
-    }
-
-    private int calculatePositionScore(Move move) {
+    private int evaluate(Othello board, boolean whoJustMoved) {
         int score = 0;
 
-        // Corners (good positions)
-        if ((move.x == 0 && move.y == 0) ||
-                (move.x == 0 && move.y == 7) ||
-                (move.x == 7 && move.y == 0) ||
-                (move.x == 7 && move.y == 7)) {
-            score = cornerScore;
+        // AI's pieces based on what color we are
+        long myPieces = blackgame ? board.getColor() : board.getWhite();
+        long oppPieces = blackgame ? board.getWhite() : board.getColor();
+
+        // Score all positions
+        for(int x = 0; x < 8; x++) {
+            for(int y = 0; y < 8; y++) {
+                long pos = 1L << (x * 8 + y);
+                int value = getPositionValue(x, y, myPieces, oppPieces);
+
+                if((myPieces & pos) != 0) {
+                    score += value;
+                } else if((oppPieces & pos) != 0) {
+                    score -= value;
+                }
+            }
         }
 
-        // Adjacent to corners (bad positions - X-squares and C-squares)
-        if ((move.x == 1 && move.y == 0) ||
-                (move.x == 0 && move.y == 1) ||
-                (move.x == 1 && move.y == 1) ||
-                (move.x == 0 && move.y == 6) ||
-                (move.x == 1 && move.y == 6) ||
-                (move.x == 1 && move.y == 7) ||
-                (move.x == 6 && move.y == 0) ||
-                (move.x == 6 && move.y == 1) ||
-                (move.x == 7 && move.y == 1) ||
-                (move.x == 6 && move.y == 7) ||
-                (move.x == 7 && move.y == 6) ||
-                (move.x == 6 && move.y == 6)) {
-            score = nearScore;
-        }
+        // Mobility
+        int myMoves = Long.bitCount(board.getPossibleMovesLong(blackgame));
+        int oppMoves = Long.bitCount(board.getPossibleMovesLong(!blackgame));
+        score += (myMoves - oppMoves) * 3;
 
         return score;
     }
 
-    public static int max(int[] arr) {
-        int m = arr[0];
-        for (int i = 1; i < arr.length; i++) {
-            if (arr[i] > m) {
-                m = arr[i];
-            }
+    private int getPositionValue(int x, int y, long myPieces, long oppPieces) {
+        // Corners - extremely valuable
+        if ((x == 0 && y == 0) || (x == 0 && y == 7) ||
+                (x == 7 && y == 0) || (x == 7 && y == 7)) {
+            return 200;
         }
-        return m;
-    }
 
-    public static int min(int[] arr) {
-        int m = arr[0];
-        for (int i = 1; i < arr.length; i++) {
-            if (arr[i] < m) {
-                m = arr[i];
-            }
+        // X-squares - check if adjacent corner is taken
+        if (x == 1 && y == 1) {
+            long corner = 1L << (0 * 8 + 0);
+            if ((myPieces & corner) != 0) return 5;
+            if ((oppPieces & corner) != 0) return -5;
+            return -80;
         }
-        return m;
-    }
+        if (x == 1 && y == 6) {
+            long corner = 1L << (0 * 8 + 7);
+            if ((myPieces & corner) != 0) return 5;
+            if ((oppPieces & corner) != 0) return -5;
+            return -80;
+        }
+        if (x == 6 && y == 1) {
+            long corner = 1L << (7 * 8 + 0);
+            if ((myPieces & corner) != 0) return 5;
+            if ((oppPieces & corner) != 0) return -5;
+            return -80;
+        }
+        if (x == 6 && y == 6) {
+            long corner = 1L << (7 * 8 + 7);
+            if ((myPieces & corner) != 0) return 5;
+            if ((oppPieces & corner) != 0) return -5;
+            return -80;
+        }
 
-    public static void printhelp(Move m, boolean b){
-        System.out.println("System.out.println(o.makeMove(Othello." + (b ? "BLACK" : "WHITE") + "," + m.x + "," +
-                m.y + "));");
+        // C-squares - check if adjacent corner is taken
+        if ((x == 1 && y == 0) || (x == 0 && y == 1)) {
+            long corner = 1L << (0 * 8 + 0);
+            if ((myPieces & corner) != 0) return 10;
+            if ((oppPieces & corner) != 0) return -10;
+            return -40;
+        }
+        if ((x == 0 && y == 6) || (x == 1 && y == 7)) {
+            long corner = 1L << (0 * 8 + 7);
+            if ((myPieces & corner) != 0) return 10;
+            if ((oppPieces & corner) != 0) return -10;
+            return -40;
+        }
+        if ((x == 6 && y == 0) || (x == 7 && y == 1)) {
+            long corner = 1L << (7 * 8 + 0);
+            if ((myPieces & corner) != 0) return 10;
+            if ((oppPieces & corner) != 0) return -10;
+            return -40;
+        }
+        if ((x == 6 && y == 7) || (x == 7 && y == 6)) {
+            long corner = 1L << (7 * 8 + 7);
+            if ((myPieces & corner) != 0) return 10;
+            if ((oppPieces & corner) != 0) return -10;
+            return -40;
+        }
+
+        // Edges
+        if (x == 0 || x == 7 || y == 0 || y == 7) {
+            return 15;
+        }
+
+        return 0;
     }
 }

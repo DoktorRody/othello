@@ -1,6 +1,6 @@
 # Othello
 Implements the game Othello in java as a university task. This includes the game logic, a GUI and bots to play against.
-It is a larger object-oriented application demonstrating the implementation of basic machine learning (Minimax algorithm).
+It is a larger object-oriented application demonstrating the implementation of basic machine learning (Minimax algorithm) and Bitboard.
 ## Game Logic
 The gamelogic is done with bitvectors, to efficiently store and operate moves that are being made,
 and improve the maximum depth.

@@ -11,4 +11,4 @@ and then automatically updates the game state according to the bots move. Also t
 ## AI / Bot
 The bot analyzes the possible following moves to a depth of 7 and then play the one, that give it the most value
 especially minimizing the opponent's possible moves, getting corners, and maximizing own pieces on the board.
-### Project status: Completed (if applicable).
+### Project status: Completed.
